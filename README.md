@@ -10,7 +10,7 @@ Hai phần tách riêng để phần dữ liệu chỉ xin quyền với đúng 
 
 **Phần 1, Dữ liệu (bắt buộc để đồng bộ):** tạo một Google Sheet mới, mở Tiện ích mở rộng → Apps Script ngay trong file đó, dán `google/1-DuLieu.gs`.
 
-**Phần 2, Lịch nhắc và tỷ giá:** tạo dự án ở https://script.google.com/create, dán `google/2-LichNhac.gs`.
+**Phần 2, Lịch nhắc:** tạo dự án ở https://script.google.com/create, dán `google/2-LichNhac.gs`. Vào Cài đặt dự án, bật hiện tệp kê khai `appsscript.json`, rồi dán `google/2-appsscript.json` vào tệp đó.
 
 Với mỗi phần: Lưu, chạy hàm `caiDat`, cho phép, chép **Mã bí mật** trong Nhật ký thực thi. Sau đó Triển khai → Triển khai mới → Ứng dụng web, thực thi bằng **Tôi**, quyền truy cập **Bất kỳ ai**, chép link `/exec`. Nhập link và mã vào app: phần 1 ở **Nối Google**, phần 2 ở **Nối lịch nhắc**.
 
@@ -19,3 +19,5 @@ Máy thứ hai: ở máy đầu bấm **Chép mã kết nối cho máy khác**, 
 Khi code đổi: dán lại, Lưu, rồi Triển khai → Quản lý các tùy chọn triển khai → Sửa → Phiên bản mới. Link giữ nguyên.
 
 Lộ mã thì chạy hàm `doiMaBiMat` của phần đó và nhập mã mới trên từng máy.
+
+Tỷ giá Vietcombank do GitHub Actions lấy vài lần mỗi ngày, ghi vào nhánh `ty-gia`.

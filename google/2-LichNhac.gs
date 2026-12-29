@@ -1,5 +1,6 @@
-/* Cá Nhân, phần 2: ghi nhắc vào Google Calendar và lấy tỷ giá Vietcombank.
-   Dự án riêng, tạo ở script.google.com/create. Phần này không đọc được Sheet dữ liệu.
+/* Cá Nhân, phần 2: ghi nhắc vào Google Calendar.
+   Dự án riêng, tạo ở script.google.com/create, dùng kèm file 2-appsscript.json.
+   Chỉ xin một quyền: tạo lịch mới và sửa sự kiện trong lịch do chính nó tạo. Không đọc được lịch khác hay Sheet dữ liệu.
    Cài lần đầu: chọn hàm caiDat rồi bấm Chạy. Mã bí mật hiện ở Nhật ký thực thi, không nằm trong file này. */
 var PHIEN = 2, MUI = 'Asia/Ho_Chi_Minh';
 
@@ -27,7 +28,6 @@ function doPost(e) {
     if (typeof q.key !== 'string' || !bangNhau(q.key, ma)) return ra({ ok: false, sai: true, loi: 'Mã bí mật không đúng.' });
     if (q.a === 'thu') return ra({ ok: true });
     if (q.a === 'lich') return ra(ghiLich(q.ds || []));
-    if (q.a === 'tygia') return ra(tyGia());
     return ra({ ok: false, loi: 'Yêu cầu lạ. Có thể đoạn code đang là bản cũ, hoặc bạn dán nhầm link của phần kia.' });
   } catch (er) { return ra({ ok: false, loi: String(er && er.message || er) }); }
 }
@@ -42,14 +42,15 @@ function bangNhau(a, b) {
 
 /* ---------- Nhắc qua Google Calendar: lịch riêng tên Cá Nhân, app gửi cả danh sách, ở đây chỉ sửa chỗ khác ---------- */
 function lich() {
-  var P = PropertiesService.getScriptProperties(), id = P.getProperty('LICH'), c = id && CalendarApp.getCalendarById(id);
-  if (!c) {   // chưa có hoặc bạn đã xóa lịch: tạo lại, bỏ sổ cũ
-    c = CalendarApp.createCalendar('Cá Nhân', { timeZone: MUI, color: CalendarApp.Color.YELLOW });
-    P.setProperty('LICH', c.getId());
-    Object.keys(P.getProperties()).forEach(function (k) { if (k.indexOf('n:') === 0) P.deleteProperty(k); });
-  }
-  return c;
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('LICH');
+  if (id) try { Calendar.Calendars.get(id); return id; } catch (e) { if (!mat(e)) throw e; }
+  // chưa có hoặc bạn đã xóa lịch: tạo lại, bỏ sổ cũ
+  id = Calendar.Calendars.insert({ summary: 'Cá Nhân', timeZone: MUI }).id;
+  P.setProperty('LICH', id);
+  Object.keys(P.getProperties()).forEach(function (k) { if (k.indexOf('n:') === 0) P.deleteProperty(k); });
+  return id;
 }
+function mat(e) { return /not found|deleted|không tìm thấy|\b404\b|\b410\b/i.test(String(e && e.message || e)); }
 function ghiLich(ds) {
   if (ds.length > 400) return { ok: false, loi: 'Quá 400 lời nhắc.' };
   var khoa = LockService.getUserLock();
@@ -69,23 +70,14 @@ function ghiLich(ds) {
       if (Date.now() > het) { con++; return; }
       var a = new Date(n.d + 'T' + n.g + ':00+07:00'); if (isNaN(a.getTime())) return;
       if (cu) xoaSk(c, cu[0]);
-      var ev = c.createEvent(String(n.ten).slice(0, 200), a, new Date(a.getTime() + 15 * 60000));
-      P.setProperty('n:' + n.k, JSON.stringify([ev.getId(), dau, a.getTime()])); doi++;   // ghi sổ ngay để lỡ dừng giữa chừng cũng không tạo trùng
-      ev.removeAllReminders(); (n.p || []).slice(0, 5).forEach(function (p) { ev.addPopupReminder(p); });
+      var ev = Calendar.Events.insert({
+        summary: String(n.ten).slice(0, 200),
+        start: { dateTime: a.toISOString(), timeZone: MUI }, end: { dateTime: new Date(a.getTime() + 15 * 60000).toISOString(), timeZone: MUI },
+        reminders: { useDefault: false, overrides: (n.p || []).slice(0, 5).map(function (p) { return { method: 'popup', minutes: p }; }) }
+      }, c);
+      P.setProperty('n:' + n.k, JSON.stringify([ev.id, dau, a.getTime()])); doi++;   // ghi sổ ngay để lỡ dừng giữa chừng cũng không tạo trùng
     });
     return { ok: true, con: con, doi: doi };
   } finally { khoa.releaseLock(); }
 }
-function xoaSk(c, id) { var e = c.getEventById(id); if (e) try { e.deleteEvent(); } catch (er) { } }   // bạn đã tự xóa trong lịch thì thôi
-
-/* ---------- Tỷ giá Vietcombank, giữ lại 1 giờ ---------- */
-function tyGia() {
-  var K = CacheService.getScriptCache(), cu = K.get('tg'); if (cu) return JSON.parse(cu);
-  var x = UrlFetchApp.fetch('https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx', { muteHttpExceptions: true });
-  if (x.getResponseCode() !== 200) return { ok: false, loi: 'Vietcombank trả lỗi ' + x.getResponseCode() };
-  var t = x.getContentText(), ds = {}, m, re = /CurrencyCode="([A-Z]{3})"[^>]*?Buy="([^"]*)"\s+Transfer="([^"]*)"\s+Sell="([^"]*)"/g, so = function (s) { return Number(s.replace(/,/g, '')) || 0; };
-  while ((m = re.exec(t))) ds[m[1]] = [so(m[2]), so(m[3]), so(m[4])];
-  if (!ds.USD) return { ok: false, loi: 'Không đọc được bảng tỷ giá.' };
-  var o = { ok: true, luc: (/<DateTime>([^<]*)/.exec(t) || [])[1] || '', ds: ds };
-  K.put('tg', JSON.stringify(o), 3600); return o;
-}
+function xoaSk(c, id) { try { Calendar.Events.remove(c, id); } catch (e) { if (!mat(e)) throw e; } }   // bạn đã tự xóa trong lịch thì thôi

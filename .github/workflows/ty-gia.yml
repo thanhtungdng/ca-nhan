@@ -1,0 +1,22 @@
+name: Lấy tỷ giá Vietcombank
+on:
+  schedule:
+    - cron: '17 1,3,5,7,9,12 * * *'   # 8h tới 19h giờ Việt Nam
+  workflow_dispatch:
+  push:
+    paths: ['.github/**']
+permissions:
+  contents: write
+jobs:
+  lay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/ty-gia.py > ty-gia.json && cat ty-gia.json
+      - name: Ghi vào nhánh ty-gia, luôn chỉ có một commit
+        run: |
+          mkdir ra && cp ty-gia.json ra/ && cd ra && git init -qb ty-gia
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add ty-gia.json && git commit -qm "Tỷ giá mới"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ty-gia
