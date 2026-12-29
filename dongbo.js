@@ -16,7 +16,7 @@ function dat1(id,l,o){if(l==='x'){if(id==='hs')D.hs=o||rongD().hs;if(id==='khoa'
 /* Hoàn tác: chỉ trả lại đúng những mục vừa bị đổi, không đụng tới thứ mới nhận từ máy khác */
 const luiLai=()=>{const a=muc(D),f=()=>{for(const i of new Set([...Object.keys(a),...Object.keys(f.sau)]))if((a[i]||[])[1]!==(f.sau[i]||[])[1])dat1(i,(a[i]||f.sau[i])[0],a[i]?JSON.parse(a[i][1]):null);luu();ve(1)};return f};
 
-const NOI_G=()=>({url:LS.get('url'),key:LS.get('key')}),EXEC=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const NOI_G=()=>({url:LS.get('url'),key:LS.get('key')}),NOI_L=()=>LS.get('key2')?{url:LS.get('url2'),key:LS.get('key2')}:null,EXEC=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let dangGui=false,lanNua=false,henT,thua=0;const TT={loi:LS.get('key')?'':'',luc:+LS.get('luc')||0};
 async function goi(o,n=NOI_G(),cho=60000){const c=new AbortController(),t=setTimeout(()=>c.abort(),cho);try{const r=await fetch(n.url,{method:'POST',redirect:'follow',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:n.key,...o})});const s=await r.text();let j;try{j=JSON.parse(s)}catch(e){throw Error('Link không trả về dữ liệu. Kiểm tra lại phần Triển khai: quyền truy cập phải là Bất kỳ ai.')}if(!j.ok){const e=Error(j.loi||'Google báo lỗi.');e.sai=j.sai;throw e}return j}catch(e){if(e.name==='AbortError')throw Error('Google trả lời quá chậm.');if(e instanceof TypeError)throw Error(navigator.onLine===false?'Đang mất mạng.':'Không gọi được Google.');throw e}finally{clearTimeout(t)}}
 const hen=ms=>{clearTimeout(henT);henT=setTimeout(dongBo,ms)};
@@ -42,8 +42,8 @@ D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});
 return Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1).slice(0,300)}
 let dangLich=false;
-async function guiLich(){if(dangLich||!LS.get('key'))return;const ds=nhacDs(),s=JSON.stringify(ds);if(s===LS.get('lich'))return;dangLich=true;
-try{const r=await goi({a:'lich',ds},undefined,280000);if(!r.con)LS.set('lich',s);else setTimeout(guiLich,20000);LS.set('soNhac',ds.length);TT.lich=''}catch(e){TT.lich=e.message}finally{dangLich=false}veLai()}
+async function guiLich(){if(dangLich||!LS.get('key')||!NOI_L())return;const ds=nhacDs(),s=JSON.stringify(ds);if(s===LS.get('lich'))return;dangLich=true;
+try{const r=await goi({a:'lich',ds},NOI_L(),280000);if(!r.con)LS.set('lich',s);else setTimeout(guiLich,20000);LS.set('soNhac',ds.length);TT.lich=''}catch(e){TT.lich=e.message;TT.lichSai=e.sai}finally{dangLich=false}veLai()}
 
 /* ---- Ngăn khóa: khóa ngẫu nhiên mã hóa nội dung, mật khẩu chỉ dùng để mở khóa đó. Bản rõ chỉ nằm trong bộ nhớ khi đang mở ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),raB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),en=s=>new TextEncoder().encode(s),nn=n=>crypto.getRandomValues(new Uint8Array(n));

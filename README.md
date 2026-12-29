@@ -4,16 +4,18 @@ App cá nhân cho một người dùng: nhắc việc, sinh nhật, sự kiện,
 
 Repo này chỉ có code, không chứa dữ liệu, mã bí mật hay link kết nối. Dữ liệu nằm trên máy và trong Google Sheet riêng của người dùng.
 
-## Cài phần Google (một lần)
+## Cài phần Google
 
-1. Mở https://script.google.com, tạo dự án mới, đặt tên Cá Nhân.
-2. Xóa code có sẵn, dán toàn bộ `google/Code.gs`, bấm Lưu.
-3. Chọn hàm `caiDat`, bấm Chạy, rồi cho phép truy cập Sheet, Lịch và tải tỷ giá.
-4. Mở Nhật ký thực thi, chép **Mã bí mật**. Không gửi mã này cho ai.
-5. Triển khai → Triển khai mới → Ứng dụng web. Thực thi bằng: **Tôi**. Người có quyền truy cập: **Bất kỳ ai**. Chép link kết thúc bằng `/exec`.
-6. Trong app: Cài đặt → Nối Google, nhập link và mã.
-7. Máy thứ hai: ở máy đầu bấm **Chép mã kết nối cho máy khác**, dán vào ô đầu tiên trên máy kia.
+Hai phần tách riêng để phần dữ liệu chỉ xin quyền với đúng một file Sheet.
 
-Khi `Code.gs` đổi: dán lại, Lưu, rồi Triển khai → Quản lý các tùy chọn triển khai → Sửa → Phiên bản mới. Link giữ nguyên.
+**Phần 1, Dữ liệu (bắt buộc để đồng bộ):** tạo một Google Sheet mới, mở Tiện ích mở rộng → Apps Script ngay trong file đó, dán `google/1-DuLieu.gs`.
 
-Lộ mã thì chạy hàm `doiMaBiMat` và nhập mã mới trên từng máy.
+**Phần 2, Lịch nhắc và tỷ giá:** tạo dự án ở https://script.google.com/create, dán `google/2-LichNhac.gs`.
+
+Với mỗi phần: Lưu, chạy hàm `caiDat`, cho phép, chép **Mã bí mật** trong Nhật ký thực thi. Sau đó Triển khai → Triển khai mới → Ứng dụng web, thực thi bằng **Tôi**, quyền truy cập **Bất kỳ ai**, chép link `/exec`. Nhập link và mã vào app: phần 1 ở **Nối Google**, phần 2 ở **Nối lịch nhắc**.
+
+Máy thứ hai: ở máy đầu bấm **Chép mã kết nối cho máy khác**, dán vào ô đầu tiên trên máy kia.
+
+Khi code đổi: dán lại, Lưu, rồi Triển khai → Quản lý các tùy chọn triển khai → Sửa → Phiên bản mới. Link giữ nguyên.
+
+Lộ mã thì chạy hàm `doiMaBiMat` của phần đó và nhập mã mới trên từng máy.
