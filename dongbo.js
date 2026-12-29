@@ -41,14 +41,17 @@ finally{dangGui=false}
 if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac()}}return ok}
 
 /* Danh sách nhắc gửi sang Google Calendar: 180 ngày tới, không bao giờ có Ngăn khóa */
-function nhacDs(){const a=T(),b=cong(a,180),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
+function nhacDs(){const a=T(),b=cong(a,180),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=t==='ll'?p:phutNhac(r,g,p);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
 D.viec.forEach(r=>{if(r.han&&!r.xong)kyViec(r,a,b,60).forEach(d=>them('viec',r,d,r.ten,r.gio,r.gio?[0]:0))});
 D.sk.forEach(r=>{const[h,m]=(r.gio||'0:0').split(':').map(Number);cacKy(r.ngay,r.lap,a,b,60).forEach(d=>them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0))});
 D.bc.forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han&&!r.xong)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''))});
 D.kp.forEach(r=>{if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten)});
 D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(x.tuoi?' ('+x.tuoi+' tuổi)':''),'',[0,660,4320])));
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});
+D.ng.forEach(r=>{const d=hanLL(r);if(d)them('ll',r,d,'Hỏi thăm '+r.ten,'',[0])});
 return Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1).slice(0,300)}
+/* Mốc nhắc riêng của mục: '' là theo mặc định, 'tat' là không báo, còn lại là danh sách mã trong NHAC */
+const phutNhac=(r,g,md)=>{if(!r.nhac)return md;const[h,m]=(g||'07:00').split(':').map(Number),P={0:0,'30p':30,toi:h*60+m+240,3:4320,7:10080};return r.nhac==='tat'?[]:r.nhac.split(',').map(k=>P[k]).filter(x=>x!==undefined)};
 let dangLich=false;
 async function guiLich(){if(dangLich||!LS.get('key')||!NOI_L())return;const ds=nhacDs(),s=JSON.stringify(ds);if(s===LS.get('lich'))return;dangLich=true;
 try{const r=await goi({a:'lich',ds},NOI_L(),280000);if(!r.con)LS.set('lich',s);else setTimeout(guiLich,20000);LS.set('soNhac',ds.length);TT.lich=''}catch(e){TT.lich=e.message;TT.lichSai=e.sai}finally{dangLich=false}veLai()}
