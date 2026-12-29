@@ -103,3 +103,8 @@ dialog{margin:auto;border-radius:22px;max-width:520px}#bao{inset:auto auto 24px 
 nav{padding-bottom:env(safe-area-inset-bottom)}.nhac0{border-color:var(--vang);background:var(--soft)}.nhac0 p{margin:4px 0 8px}#moi{position:fixed;inset:auto 16px calc(78px + env(safe-area-inset-bottom));z-index:8;max-width:568px;margin:auto}#bao{bottom:calc(78px + env(safe-area-inset-bottom))}.in>h2:first-child{margin-top:4px}
 @media(min-width:900px){#moi{inset:auto 24px 24px auto}#bao{bottom:24px}}
 .rongl>h2:first-child{margin-top:20px!important}
+.loai.kp{color:#17693f;background:#dff3e6}
+#hoi{margin:0 16px 8px;padding:12px 14px;border:1px solid var(--err);border-radius:14px;background:var(--errs)}#hoi .hai{margin-top:8px}
+/* khóa app và che nội dung khi rời app */
+.kin>header,.kin>main,.kin>nav,.kin>#dlg,.kin>#moi,.kin>#bao,.che>header,.che>main,.che>nav,.che>#dlg,.che>#bao{visibility:hidden!important}
+#pinD{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0}#pinD[open]{display:grid;place-items:center}#pinD .in{width:100%;max-width:340px;text-align:center}#pinD label{text-align:center}#pM{text-align:center;font-size:28px;letter-spacing:.35em}

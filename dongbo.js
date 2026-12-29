@@ -6,10 +6,14 @@ let D={...rongD(),...LS.js('d',{})};
 /* B: bản đã biết của từng mục (id -> [loại, chữ, lúc sửa]). Q: chờ gửi. BAN: số bản đã nhận từ Google. */
 let B=LS.js('b',{}),Q=LS.js('q',{}),BAN=+LS.get('ban')||0,sCuoi=0;
 const muc=d=>{const o={};LO.forEach(l=>d[l].forEach(r=>o[r.id]=[l,JSON.stringify(r)]));if(d.hs.ten||d.hs.sinh)o.hs=['x',JSON.stringify(d.hs)];if(d.khoa)o.khoa=['x',JSON.stringify(d.khoa)];return o};
+/* Hai tab cùng máy: VER đổi mỗi lần ghi. Thấy tab kia đã ghi thì đọc lại từ máy rồi đặt các thay đổi của tab này lên trên. */
+let VER=LS.get('ver');
+function napMoi(){const v=LS.get('ver');if(v===VER)return false;const n=muc(D),doi=[];for(const i in n)if(!B[i]||B[i][1]!==n[i][1])doi.push([i,...n[i]]);for(const i in B)if(!n[i])doi.push([i,B[i][0],null]);
+const{tv,noi,vt,lk}=D;D={...rongD(),...LS.js('d',{}),tv,noi,vt,lk};B=LS.js('b',{});Q=LS.js('q',{});BAN=+LS.get('ban')||0;VER=v;doi.forEach(([i,l,j])=>dat1(i,l,j&&JSON.parse(j)));return true}
 const luc=cu=>sCuoi=Math.max(Date.now(),sCuoi+1,(cu||0)+1);
-const cat=()=>{const ok=[['d',D],['b',B],['q',Q],['ban',BAN]].map(([k,v])=>LS.set(k,JSON.stringify(v))).every(Boolean);if(!ok)bao('Máy hết chỗ lưu. Thay đổi vừa rồi có thể mất khi đóng app.')};
-function luu(){const n=muc(D);
-for(const i in n)if(!B[i]||B[i][1]!==n[i][1]){const s=luc(B[i]&&B[i][2]);B[i]=[...n[i],s];Q[i]={id:i,l:n[i][0],j:n[i][1],s}}
+const cat=()=>{const ok=[['d',D],['b',B],['q',Q],['ban',BAN]].map(([k,v])=>LS.set(k,JSON.stringify(v))).every(Boolean);LS.set('ver',rid());VER=LS.get('ver');if(!ok)bao('Máy hết chỗ lưu. Thay đổi vừa rồi có thể mất khi đóng app.')};
+function luu(){napMoi();const n=muc(D);
+for(const i in n)if(!B[i]||B[i][1]!==n[i][1]){const s=luc(B[i]&&B[i][2]);const g=n[i][0]==='tq'?Q[i]&&!Q[i].x?Q[i].goc:B[i]&&B[i][1]:0;B[i]=[...n[i],s];Q[i]={id:i,l:n[i][0],j:n[i][1],s,...(g?{goc:g}:{})}}
 for(const i in B)if(!n[i]){Q[i]={id:i,l:B[i][0],j:B[i][1],s:luc(B[i][2]),x:1};delete B[i]}
 cat();hen(1200)}
 function dat1(id,l,o){if(l==='x'){if(id==='hs')D.hs=o||rongD().hs;if(id==='khoa')D.khoa=o;return}if(!D[l])return;const i=D[l].findIndex(r=>r.id===id);if(!o)i>=0&&D[l].splice(i,1);else if(i>=0)D[l][i]=o;else D[l].push(o)}
@@ -19,23 +23,27 @@ const luiLai=()=>{const a=muc(D),f=()=>{for(const i of new Set([...Object.keys(a
 const NOI_G=()=>({url:LS.get('url'),key:LS.get('key')}),NOI_L=()=>LS.get('key2')?{url:LS.get('url2'),key:LS.get('key2')}:null,EXEC=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let dangGui=false,lanNua=false,henT,thua=0;const TT={loi:LS.get('key')?'':'',luc:+LS.get('luc')||0};
 async function goi(o,n=NOI_G(),cho=60000){const c=new AbortController(),t=setTimeout(()=>c.abort(),cho);try{const r=await fetch(n.url,{method:'POST',redirect:'follow',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:n.key,...o})});const s=await r.text();let j;try{j=JSON.parse(s)}catch(e){throw Error('Link không trả về dữ liệu. Kiểm tra lại phần Triển khai: quyền truy cập phải là Bất kỳ ai.')}if(!j.ok){const e=Error(j.loi||'Google báo lỗi.');e.sai=j.sai;throw e}return j}catch(e){if(e.name==='AbortError')throw Error('Google trả lời quá chậm.');if(e instanceof TypeError)throw Error(navigator.onLine===false?'Đang mất mạng.':'Không gọi được Google.');throw e}finally{clearTimeout(t)}}
+const DAI=45000,guiDuoc=()=>Object.values(Q).filter(k=>k.j.length<=DAI),quaDai=()=>Object.values(Q).filter(k=>k.j.length>DAI).length;   // phần Google từ chối cả lượt nếu có một mục quá dài
+/* Thói quen sửa ở hai máy: gộp phần tích thêm và bỏ tích của máy này vào bản trên Google */
+function gopTq(k){const q=Q[k.id],g=JSON.parse(q.goc),m=JSON.parse(q.j),r=JSON.parse(k.j),x=new Set(r.ng);m.ng.forEach(d=>g.ng.includes(d)||x.add(d));g.ng.forEach(d=>m.ng.includes(d)||x.delete(d));const o={...r,ten:m.ten!==g.ten?m.ten:r.ten,ng:[...x].sort()},j=JSON.stringify(o);
+dat1(k.id,'tq',o);if(j===k.j){B[k.id]=[k.l,k.j,k.s];delete Q[k.id]}else{const s=luc(Math.max(k.s,q.s));B[k.id]=['tq',j,s];Q[k.id]={id:k.id,l:'tq',j,s,goc:k.j}}}
 const hen=ms=>{clearTimeout(henT);henT=setTimeout(dongBo,ms)};
 async function dongBo(){if(!LS.get('key'))return false;if(dangGui){lanNua=true;return false}dangGui=true;lanNua=false;let doi=false,ok=false;const ma=LS.get('key');
-try{for(let v=0;v<20;v++){const g=Object.values(Q).slice(0,200),r=await goi({a:'dongbo',tu:BAN,ds:g});if(LS.get('key')!==ma)return false;
+try{for(let v=0;v<20;v++){napMoi();const xem=!v&&Object.values(Q).some(k=>k.goc),g=xem?[]:guiDuoc().slice(0,200),r=await goi({a:'dongbo',tu:BAN,ds:g.map(({goc,...k})=>k)});if(LS.get('key')!==ma)return false;if(napMoi())doi=true;   // có thói quen chờ gửi: xem bản trên Google trước rồi mới gửi
 if(r.truoc<BAN){BAN=0;for(const i in B)Q[i]??={id:i,l:B[i][0],j:B[i][1],s:B[i][2]};cat();continue}   // Sheet mới hoặc bị xóa bớt: gửi lại toàn bộ
 g.forEach(k=>{if(Q[k.id]&&Q[k.id].s===k.s)delete Q[k.id]});
-r.ds.forEach(k=>{if(Q[k.id]&&Q[k.id].s>k.s&&k.id!=='khoa')return;const cu=B[k.id];if(k.x?!cu:cu&&cu[1]===k.j){if(cu)cu[2]=k.s;return}let o=null;if(!k.x)try{o=JSON.parse(k.j)}catch(e){return}
+r.ds.forEach(k=>{if(k.l==='tq'&&!k.x&&Q[k.id]&&Q[k.id].goc&&!Q[k.id].x){if(k.j!==Q[k.id].j){gopTq(k);doi=true}return}if(Q[k.id]&&Q[k.id].s>k.s&&k.id!=='khoa')return;const cu=B[k.id];if(k.x?!cu:cu&&cu[1]===k.j){if(cu)cu[2]=k.s;return}let o=null;if(!k.x)try{o=JSON.parse(k.j)}catch(e){return}
 if(k.x)delete B[k.id];else B[k.id]=[k.l,k.j,k.s];dat1(k.id,k.l,o);delete Q[k.id];doi=true});
-BAN=r.ban;cat();if(!Object.keys(Q).length)break}
+BAN=r.ban;cat();if(!guiDuoc().length)break}
 TT.loi='';TT.luc=Date.now();LS.set('luc',TT.luc);thua=0;ok=true}
 catch(e){TT.loi=e.message;TT.sai=e.sai;if(!e.sai)hen(Math.min(15000*2**thua++,600000))}
 finally{dangGui=false}
-if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else guiLich()}return ok}
+if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac()}}return ok}
 
 /* Danh sách nhắc gửi sang Google Calendar: 180 ngày tới, không bao giờ có Ngăn khóa */
 function nhacDs(){const a=T(),b=cong(a,180),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
-D.viec.forEach(r=>{let d=r.xong?'':r.han,n=0,i=0;while(d&&d<=b&&n<12&&i++<4000){if(d>=a)n++;them('viec',r,d,r.ten,r.gio,r.gio?[0]:0);d=r.lap&&r.lap!=='Không'?kyTiep(d,r.lap):''}});
-D.sk.forEach(r=>{let d=r.ngay,n=0,i=0;while(d&&d<=b&&n<30&&i++<4000){if(d>=a)n++;const[h,m]=(r.gio||'0:0').split(':').map(Number);them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0);d=r.lap&&r.lap!=='Không'?kyTiep(d,r.lap):''}});
+D.viec.forEach(r=>{if(r.han&&!r.xong)kyViec(r,a,b,60).forEach(d=>them('viec',r,d,r.ten,r.gio,r.gio?[0]:0))});
+D.sk.forEach(r=>{const[h,m]=(r.gio||'0:0').split(':').map(Number);cacKy(r.ngay,r.lap,a,b,60).forEach(d=>them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0))});
 D.bc.forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han&&!r.xong)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''))});
 D.kp.forEach(r=>{if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten)});
 D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(x.tuoi?' ('+x.tuoi+' tuổi)':''),'',[0,660,4320])));
@@ -57,6 +65,25 @@ const dongBo2=async()=>{for(let i=0;dangGui&&i<100;i++)await new Promise(r=>setT
 async function moNgan(mk){const tho=await moBoc(mk,D.khoa);KK=await nhapKhoa(tho);tho.fill(0);S.khoa=false;await moLaiNgan();chamNgan()}
 async function doiMk(cu,moi){const tho=await moBoc(cu,D.khoa),k=await boc(tho,moi,D.khoa.id);tho.fill(0);D.khoa=k;luu()}
 async function moLaiNgan(){if(!KK)return;if(!D.khoa)return dongNgan();const L=await Promise.all(D.nk.map(async r=>{try{return{id:r.id,...JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raB(r.iv),additionalData:en(r.id)},KK,raB(r.ct))))}}catch(e){return{id:r.id,ten:'Không mở được mục này',nd:'',hu:1}}}));if(KK)NK=L}
-async function ghiNgan(id,o){const i=id||rid(),iv=nn(12),r={id:i,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:en(i)},KK,en(JSON.stringify(o))))};dat1(i,'nk',r);luu();await moLaiNgan()}
+async function ghiNgan(id,o){const i=id||rid(),iv=nn(12),K0=KK,r={id:i,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:en(i)},KK,en(JSON.stringify(o))))};if(JSON.stringify(r).length>DAI)throw Error('Nội dung quá dài, không lưu lên Google được. Hãy chia thành hai mục.');if(KK!==K0)throw Error('Ngăn vừa khóa lại, chưa lưu được.');dat1(i,'nk',r);luu();await moLaiNgan()}
 let khoaT;function dongNgan(){KK=null;NK=[];S.khoa=true;S.mo={};clearTimeout(khoaT)}
 const chamNgan=()=>{clearTimeout(khoaT);if(KK)khoaT=setTimeout(()=>{const f=$('dlg');if(f.open&&sua&&sua.t==='nk')f.close();dongNgan();ve(1)},3*60000)};
+
+/* Ngăn tạo riêng ở máy chưa nối, hoặc nằm trong file sao lưu của ngăn khác: cất nguyên bản mã hóa, chờ người dùng nhập mật khẩu cũ để chuyển sang ngăn đang dùng */
+const nganCu=()=>LS.js('nganCu',[]);
+const catNganCu=(khoa,nk)=>nk.length?LS.set('nganCu',JSON.stringify([...nganCu().filter(x=>x.khoa.id!==khoa.id),{khoa,nk}])):true;
+async function chuyenNganCu(mk){if(!KK)throw Error('Mở ngăn đang dùng trước đã.');const[x,...con]=nganCu(),tho=await moBoc(mk,x.khoa),K=await nhapKhoa(tho);tho.fill(0);const L=[];
+for(const r of x.nk)L.push(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raB(r.iv),additionalData:en(r.id)},K,raB(r.ct)))));
+for(const o of L)await ghiNgan('',o);LS.set('nganCu',JSON.stringify(con));return L.length}
+
+/* ---- Thùng rác: mục đã xóa còn trong Sheet 30 ngày rồi tự xóa hẳn nội dung ---- */
+const layRac=async()=>(await goi({a:'dongbo',tu:0,ds:[]})).ds.filter(k=>k.x&&k.j!=='{}');
+async function xoaHan(L){for(let i=0;i<L.length;i+=200)await goi({a:'dongbo',tu:1e15,ds:L.slice(i,i+200).map(k=>({id:k.id,l:k.l,j:'{}',s:k.s+1,x:1}))})}   // chỉ hơn 1 mili giây: nếu máy khác vừa lấy lại mục này thì bản lấy lại vẫn thắng
+let dangDon=false;async function donRac(){if(dangDon||Date.now()-(+LS.get('don')||0)<864e5)return;dangDon=true;try{const L=(await layRac()).filter(k=>Date.now()-k.s>30*864e5);if(L.length)await xoaHan(L);LS.set('don',Date.now())}catch(e){}finally{dangDon=false}}
+function layLai(L){L.forEach(k=>{sCuoi=Math.max(sCuoi,k.s);dat1(k.id,k.l,JSON.parse(k.j))});luu()}
+
+/* ---- PIN mở app: chỉ chặn người cầm máy, dữ liệu trên máy không được mã hóa bằng PIN ---- */
+const pinBam=async(p,m)=>b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:raB(m),iterations:200000},await crypto.subtle.importKey('raw',en(p),'PBKDF2',false,['deriveBits']),256));
+const datPin=async p=>{const m=b64(nn(16));if(!LS.set('pin',JSON.stringify({m,h:await pinBam(p,m)})))throw Error('Máy không lưu được PIN.')};
+async function thuPin(p){const s=LS.js('pinSai',{n:0,den:0}),k=LS.js('pin');if(!k)return;if(s.den>Date.now())throw Error('Sai nhiều lần. Thử lại sau '+Math.ceil((s.den-Date.now())/1000)+' giây.');
+if(await pinBam(p,k.m)===k.h)return LS.del('pinSai');s.n++;if(s.n>=5)s.den=Date.now()+Math.min(30000*2**(s.n-5),900000);LS.set('pinSai',JSON.stringify(s));throw Error(s.den>Date.now()?'PIN sai. Chờ '+Math.round((s.den-Date.now())/1000)+' giây rồi thử lại.':'PIN chưa đúng.')}
