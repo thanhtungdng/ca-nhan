@@ -40,7 +40,7 @@ kh:['Khác','cham',hinh(net('M5.500 4.500H18l-3 4 3 4H5.500z',NEN),net('M5.500 2
 const cdDoan=ten=>{const t=' '+bo(ten).replace(/[^a-z0-9]+/g,' ')+' ';return Object.keys(CD).find(k=>CD[k][3]&&CD[k][3].split('|').some(w=>t.includes(' '+w+' ')))||'kh'},cdCua=k=>CD[k.bt]?k.bt:cdDoan(k.ten);
 const veBt=(x,c='oi')=>`<span class="${c} h-${x[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg></span>`;
 /* Biểu tượng trang Cài đặt */
-const CDI={hs:['','cham',hinh(vong(12,8,4,NEN)+net('M4.500 20.500c0-4.500 3-6.500 7.500-6.500s7.500 2 7.500 6.500z',NEN),vong(12,8,4)+net('M4.500 20.500c0-4.500 3-6.500 7.500-6.500s7.500 2 7.500 6.500z'))],pin:['','vang',ICH.nk[2]],gd:['','hong',CD.nc[2]],
+const CDI={gg:['','lam',hinh(net('M7 19a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.300A3.900 3.900 0 0 1 17.500 19z',NEN),net('M7 19a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.300A3.900 3.900 0 0 1 17.500 19zM9.500 14l2 2 3.500-3.500'))],lich:['','do',ICH.vn[2]],hs:['','cham',hinh(vong(12,8,4,NEN)+net('M4.500 20.500c0-4.500 3-6.500 7.500-6.500s7.500 2 7.500 6.500z',NEN),vong(12,8,4)+net('M4.500 20.500c0-4.500 3-6.500 7.500-6.500s7.500 2 7.500 6.500z'))],pin:['','vang',ICH.nk[2]],gd:['','hong',CD.nc[2]],
 ct:['','luc',hinh('<rect class="n" x="3" y="6" width="18" height="14" rx="3"/>','<rect x="3" y="6" width="18" height="14" rx="3"/>'+net('M3 10h18M15 15h3'))],
 rac:['','lam',hinh(net('M6 7.500h12l-1 13H7z',NEN),net('M4 7.500h16M6 7.500l1 13h10l1-13M9 7.500V4h6v3.500M10 11.500v5M14 11.500v5'))],
 luu:['','ngoc',hinh(net('M4 14h16v6.500H4z',NEN),net('M4 15v3.500a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V15M12 3.500V15M7.500 11l4.500 4.500 4.500-4.500'))],
