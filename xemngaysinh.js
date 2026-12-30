@@ -1,5 +1,5 @@
 /* Phân tích ngày sinh, phần màn hình. Số liệu từ ngaysinh.js, chữ từ loigiai.js.
-   S.nsAi: 'toi' (hồ sơ đã lưu) hoặc 'khac' (nhập để xem, chỉ giữ tới khi đóng app). */
+   S.nsAi: 'toi' (hồ sơ của mình) hoặc 'khac' (người đã xem, lưu ở D.nsx). S.nsX: mục đang mở trong danh sách, trống nếu chưa lưu. */
 const NS_MUC = [['tq', 'Tổng quan'], ['ts', 'Thần số'], ['tt', 'Tứ trụ'], ['cs', 'Cung sao'], ['ph', 'Phong thủy'], ['vt', 'Vận trình']];
 const NS_MON = ['Thần số', 'Tứ trụ', 'Cung sao'];
 const hoaDau = s => s[0].toUpperCase() + s.slice(1), thuongDau = s => s[0].toLowerCase() + s.slice(1);
@@ -8,8 +8,8 @@ const nguon = s => `<span class="s ngn">${s}</span>`, doan = (t, s) => `<div cla
 const phan = (x, k = 1) => nf(x, k);
 
 const nsHoSo = () => S.nsAi === 'khac' ? S.nsH : D.hs.sinh ? D.hs : null;
-let nsNho = ['', null];
-function nsTinh(h) { const k = JSON.stringify([h.sinh, h.gio, h.gioi, h.ten, h.noi]); if (nsNho[0] !== k) { const r = tinhNs(h); r.g = ghep(r); nsNho = [k, r]; } return nsNho[1]; }
+const nsNho = new Map();
+function nsTinh(h) { const k = JSON.stringify([h.sinh, h.gio, h.gioi, h.ten, h.noi]); let r = nsNho.get(k); if (!r) { r = tinhNs(h); r.g = ghep(r); if (nsNho.size > 500) nsNho.clear(); nsNho.set(k, r); } return r; }
 
 /* ---- Ghép thành lời ---- */
 function nsLoi(r) {
@@ -90,18 +90,37 @@ const nsGt = v => ['Nam', 'Nữ'].map(g => `<option${g === v ? ' selected' : ''}
 const nsQuen = () => D.ng.map(p => { const s = docSinh(p.sinh); return s && s.y >= 1901 ? { id: p.id, ten: p.ten, sinh: p.lich === 'Âm' ? fromLunar(s.d, s.m, s.y) : iso(s.y, s.m, s.d) } : null; }).filter(p => p && p.sinh <= T());
 /* Giờ và nơi sinh là phần thêm, gập lại để ô chính chỉ còn tên và ngày sinh. Dùng chung với hộp Tên và ngày sinh */
 const nsThem = (k, h) => `<details class="nst"${h.gio || h.noi ? ' open' : ''}><summary>Thêm giờ và nơi sinh, nếu biết</summary><div class="hai"><div><label for="${k}O">Giờ sinh</label><input id="${k}O" type="time" value="${esc(h.gio || '')}"></div><div><label for="${k}N">Nơi sinh</label><select id="${k}N">${nsNoi(h.noi)}</select></div></div><p class="hint">Giờ sinh cho thêm trụ giờ và Mặt Trăng. Có cả nơi sinh thì thêm cung mọc.</p></details>`;
-const nsForm = (h = {}) => { const Q = nsQuen(); return `<form id="nsF" class="card pad" novalidate>${Q.length ? `<label for="nsQ">Lấy từ người quen</label><select id="nsQ"><option value="">Tự nhập</option>${Q.map(p => `<option value="${p.id}">${esc(p.ten)}, ${dmy(p.sinh)}</option>`).join('')}</select>` : ''}<label for="nsT">Họ tên đầy đủ</label><input id="nsT" maxlength="100" autocomplete="off" value="${esc(h.ten || '')}"><label for="nsS">Ngày sinh dương lịch</label><input id="nsS" type="date" min="1901-01-01" max="${T()}" value="${h.sinh || ''}"><label for="nsG">Giới tính, dùng cho cung phong thủy và đại vận</label><select id="nsG">${nsGt(h.gioi)}</select>${nsThem('ns', h)}<p class="er" id="nsE" role="alert"></p><button class="btn main full">Phân tích</button></form>`; };
+const nsForm = (h = {}) => { const Q = nsQuen(); return `<form id="nsF" class="card pad" novalidate>${Q.length ? `<label for="nsQ">Lấy từ người quen</label><select id="nsQ"><option value="">Tự nhập</option>${Q.map(p => `<option value="${p.id}">${esc(p.ten)}, ${dmy(p.sinh)}</option>`).join('')}</select>` : ''}<label for="nsT">Họ tên đầy đủ</label><input id="nsT" maxlength="100" autocomplete="off" value="${esc(h.ten || '')}"><label for="nsS">Ngày sinh dương lịch</label><input id="nsS" type="date" min="1901-01-01" max="${T()}" value="${h.sinh || ''}"><label for="nsG">Giới tính, dùng cho cung phong thủy và đại vận</label><select id="nsG">${nsGt(h.gioi)}</select>${nsThem('ns', h)}${S.nsX ? '' : '<label class="nsc"><input type="checkbox" id="nsC" checked><span>Lưu vào danh sách</span></label>'}<p class="er" id="nsE" role="alert"></p><button class="btn main full">${S.nsX ? 'Lưu và phân tích' : 'Phân tích'}</button>${S.nsX ? '<button type="button" class="btn del full" data-act="nsXoa">Xóa khỏi danh sách</button>' : ''}</form>`; };
+
+/* ---- Danh sách người đã xem. Chỉ lưu thông tin đã nhập, kết quả tính lại mỗi lần mở nên năm hiện tại luôn đúng ---- */
+const nsGiong = (a, b) => a.sinh === b.sinh && bo(a.ten).trim() === bo(b.ten).trim();
+function luuNsx(h) {
+  const r = D.nsx.find(r => r.id === S.nsX) || D.nsx.find(r => nsGiong(r, h)), o = { ten: h.ten, sinh: h.sinh, gio: h.gio, gioi: h.gioi, noi: h.noi, luc: Date.now() };
+  if (r) Object.assign(r, o); else D.nsx.push({ id: rid(), ...o });
+  luu(); return (r || D.nsx[D.nsx.length - 1]).id;
+}
+function moNsx(id) { const r = D.nsx.find(r => r.id === id); if (!r) return; Object.assign(S, { tab: 'ich', ich: 'ns', st: '', nsAi: 'khac', nsX: id, nsH: r, nsSua: false, nsMuc: 'tq' }); if ($('dlg').open) $('dlg').close(); ve(); }
+function nsHang() {
+  const k = bo(S.nsTim).trim().split(/\s+/).filter(Boolean), L = D.nsx.filter(r => k.every(x => bo(r.ten + ' ' + dmy(r.sinh)).includes(x))).sort((a, b) => b.luc - a.luc);
+  return L.length ? the(L.map(h => { const r = nsTinh(h); return `<button class="row nutd" data-mo="nsx:${h.id}"><span class="day kh">${G_CUNG[r.cung][0]}&#xFE0E;</span><span class="op"><span class="t">${esc(h.ten || 'Chưa có tên')}</span><span class="s">${dmy(h.sinh)}, ${tuoiNs(h)}</span><span class="s">${nsLoi(r).tua}</span></span><span class="when">Số ${r.ts.cd}<br>${tenChu(r.tru.chu)}</span></button>`; }).join('')) : trong('Không thấy ai khớp.');
+}
+const tuoiNs = h => Math.max(0, Math.floor(months(h.sinh, T()) / 12)) + ' tuổi';
+const nsDanhSach = () => `<button class="btn main full nsm0" data-act="nsMoi">Xem người mới</button><h2>Đã xem<span class="s">${D.nsx.length} người</span></h2>${D.nsx.length > 5 ? `<input id="nsTim" type="search" placeholder="Tìm tên hoặc ngày sinh" aria-label="Tìm trong danh sách" autocomplete="off" value="${esc(S.nsTim)}" style="margin-bottom:12px">` : ''}<div id="nsL">${nsHang()}</div>`;
 
 function manNs() {
   const h = nsHoSo(), khac = S.nsAi === 'khac', dau = seg('nsAi', [['toi', 'Của tôi'], ['khac', 'Người khác']]);
-  if (khac && (!h || S.nsSua)) return dau + nsForm(h || {}) + '<p class="hint">Thông tin nhập ở đây không lưu lại và không gửi đi đâu.</p>';
+  if (khac && !h && !S.nsSua && D.nsx.length) return dau + nsDanhSach();
+  if (khac && (!h || S.nsSua)) return dau + (D.nsx.length ? '<button class="link nsv" data-act="nsDs">Về danh sách</button>' : '') + nsForm(h || {}) + '<p class="hint">Danh sách nằm trên máy này và trong Google Sheet của bạn nếu đã nối Google. Không lưu thì thông tin mất khi đóng app.</p>';
   if (!h) return dau + trong('Nhập ngày sinh của bạn để xem phân tích. Chỉ nhập một lần, dùng chung với Lịch vạn niên, Thần số học và Phong thủy.') + '<button class="btn main full" data-act="hs">Nhập thông tin</button>';
   const r = nsTinh(h), phu = [dmy(h.sinh) + (h.gio ? ' lúc ' + h.gio : ''), h.gioi, h.noi && NOI[h.noi] ? NOI[h.noi][0] : ''].filter(Boolean).join(', ');
-  return dau + `<div class="card"><div class="row"><span class="op"><span class="t">${esc(h.ten || 'Chưa có tên')}</span><span class="s">${esc(phu)}</span><span class="s">${r.l.d}/${r.l.m}${r.l.leap ? ' nhuận' : ''} âm lịch, năm ${CAN[canN(r.l.y)]} ${CHI[chiN(r.l.y)]}</span></span><button class="btn" data-act="${khac ? 'nsSua' : 'hs'}">Đổi</button></div></div>${r.nhac.map(n => `<p class="hint nsn">${esc(n)}</p>`).join('')}${!khac && !h.gio ? '<p class="hint">Thêm giờ và nơi sinh ở nút Đổi để có trụ giờ, Mặt Trăng và cung mọc.</p>' : ''}
+  return dau + (khac ? `<div class="nsv2">${D.nsx.length ? '<button class="link nsv" data-act="nsDs">Về danh sách</button>' : '<span></span>'}${S.nsX ? '' : '<button class="link" data-act="nsLuu">Lưu vào danh sách</button>'}</div>` : '') + `<div class="card"><div class="row"><span class="op"><span class="t">${esc(h.ten || 'Chưa có tên')}</span><span class="s">${esc(phu)}</span><span class="s">${r.l.d}/${r.l.m}${r.l.leap ? ' nhuận' : ''} âm lịch, năm ${CAN[canN(r.l.y)]} ${CHI[chiN(r.l.y)]}</span></span><button class="btn" data-act="${khac ? 'nsSua' : 'hs'}">Đổi</button></div></div>${r.nhac.map(n => `<p class="hint nsn">${esc(n)}</p>`).join('')}${!khac && !h.gio ? '<p class="hint">Thêm giờ và nơi sinh ở nút Đổi để có trụ giờ, Mặt Trăng và cung mọc.</p>' : ''}
 <div class="chips nsm" role="group" aria-label="Các phần phân tích">${NS_MUC.map(([k, t]) => `<button data-nsm="${k}" class="${S.nsMuc === k ? 'on' : ''}" aria-pressed="${S.nsMuc === k}">${t}</button>`).join('')}</div>${NS[S.nsMuc](r)}${TK}`;
 }
 function ghiNs() {
   const h = { ten: $('nsT').value.trim(), sinh: $('nsS').value, gio: $('nsO').value, gioi: $('nsG').value, noi: $('nsN').value };
   if (!/^\d{4}-\d\d-\d\d$/.test(h.sinh) || h.sinh < '1901-01-01' || h.sinh > T()) { $('nsE').textContent = 'Cần ngày sinh từ 1901 tới hôm nay.'; return $('nsS').focus(); }
+  const sua = !!S.nsX, luu1 = sua || $('nsC').checked, co = !sua && luu1 && D.nsx.some(r => nsGiong(r, h));
+  if (luu1) S.nsX = luuNsx(h);
   S.nsH = h; S.nsSua = false; S.nsMuc = 'tq'; document.activeElement.blur(); ve();
+  if (luu1) bao(sua ? 'Đã lưu.' : co ? 'Người này đã có trong danh sách, đã cập nhật.' : 'Đã lưu vào danh sách.');
 }

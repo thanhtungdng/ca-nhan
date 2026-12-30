@@ -1,10 +1,12 @@
 /* Lưu trên máy, đồng bộ với Google của người dùng, mã hóa Ngăn khóa */
 const LS={get:k=>{try{return localStorage.getItem('tk_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('tk_'+k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem('tk_'+k)}catch(e){}},js:(k,d)=>{try{return JSON.parse(LS.get(k))??d}catch(e){return d}}};
-const LO=['viec','sk','ng','kp','bc','gc','nk','tq','mc','mu','pts','cn'];
+const LO=['viec','sk','ng','kp','bc','gc','nk','tq','mc','mu','pts','cn','nsx'];
 const rongD=()=>({...Object.fromEntries(LO.map(l=>[l,[]])),hs:{ten:'',sinh:'',gioi:'Nam'},khoa:null,tv:{},noi:'hcm',vt:null,lk:'nut'});
 let D={...rongD(),...LS.js('d',{})};
 /* B: bản đã biết của từng mục (id -> [loại, chữ, lúc sửa]). Q: chờ gửi. BAN: số bản đã nhận từ Google. */
 let B=LS.js('b',{}),Q=LS.js('q',{}),BAN=+LS.get('ban')||0,sCuoi=0;
+/* Bản app cũ nhận mục nsx từ máy khác thì chỉ giữ ở B: đưa lại vào D, nếu không lần lưu sau sẽ hiểu nhầm là đã xóa */
+for(const i in B)if(B[i][0]==='nsx'&&!D.nsx.some(r=>r.id===i))try{D.nsx.push(JSON.parse(B[i][1]))}catch(e){}
 const muc=d=>{const o={};LO.forEach(l=>d[l].forEach(r=>o[r.id]=[l,JSON.stringify(r)]));if(d.hs.ten||d.hs.sinh)o.hs=['x',JSON.stringify(d.hs)];if(d.khoa)o.khoa=['x',JSON.stringify(d.khoa)];return o};
 /* Hai tab cùng máy: VER đổi mỗi lần ghi. Thấy tab kia đã ghi thì đọc lại từ máy rồi đặt các thay đổi của tab này lên trên. */
 let VER=LS.get('ver');
@@ -14,7 +16,7 @@ const luc=cu=>sCuoi=Math.max(Date.now(),sCuoi+1,(cu||0)+1);
 const cat=()=>{const ok=[['d',D],['b',B],['q',Q],['ban',BAN]].map(([k,v])=>LS.set(k,JSON.stringify(v))).every(Boolean);LS.set('ver',rid());VER=LS.get('ver');if(!ok)bao('Máy hết chỗ lưu. Thay đổi vừa rồi có thể mất khi đóng app.')};
 function luu(){napMoi();const n=muc(D);
 for(const i in n)if(!B[i]||B[i][1]!==n[i][1]){const s=luc(B[i]&&B[i][2]);const g=n[i][0]==='tq'?Q[i]&&!Q[i].x?Q[i].goc:B[i]&&B[i][1]:0;B[i]=[...n[i],s];Q[i]={id:i,l:n[i][0],j:n[i][1],s,...(g?{goc:g}:{})}}
-for(const i in B)if(!n[i]){Q[i]={id:i,l:B[i][0],j:B[i][1],s:luc(B[i][2]),x:1};delete B[i]}
+for(const i in B)if(!n[i]&&(B[i][0]==='x'||D[B[i][0]])){Q[i]={id:i,l:B[i][0],j:B[i][1],s:luc(B[i][2]),x:1};delete B[i]}
 cat();hen(1200)}
 function dat1(id,l,o){if(l==='x'){if(id==='hs')D.hs=o||rongD().hs;if(id==='khoa')D.khoa=o;return}if(!D[l])return;const i=D[l].findIndex(r=>r.id===id);if(!o)i>=0&&D[l].splice(i,1);else if(i>=0)D[l][i]=o;else D[l].push(o)}
 /* Hoàn tác: chỉ trả lại đúng những mục vừa bị đổi, không đụng tới thứ mới nhận từ máy khác */

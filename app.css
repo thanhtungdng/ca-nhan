@@ -125,3 +125,4 @@ main:focus{outline:0}.t .i{width:16px;height:16px;vertical-align:-2px;margin-rig
 .kh{font-size:28px;line-height:1.35}.dv b{font-size:16px}.row.nay{background:linear-gradient(var(--soft),var(--soft)) no-repeat;margin:0 -8px;padding-inline:8px;width:auto;border-radius:10px}
 @media(min-width:900px){.nsm{margin-inline:0;padding-inline:0}}
 .truc>div{height:26px}.truc>div::before{inset:11px 0}.truc>div>.m0{top:1px}.truc>div>.m1{top:6px}.truc>div>.m2{top:12px}.truc>div>b{height:26px}.nst{margin-top:14px;border-bottom:1px solid var(--line)}
+.nsc{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.nsc input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--acc)}.nsv2{display:flex;justify-content:space-between;margin:-8px 0 2px}.nsv{display:block}.nsm0{margin:0}.nutd .day.kh{align-self:center}
