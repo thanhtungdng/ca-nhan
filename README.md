@@ -1,4 +1,4 @@
-# Cá Nhân
+# Góc Riêng
 
 App cá nhân cho một người dùng: nhắc việc, sinh nhật, sự kiện, kế hoạch, sổ tay và tiện ích.
 
