@@ -1,4 +1,4 @@
-name: Lấy tỷ giá Vietcombank
+name: Lấy tỷ giá Vietcombank và giá xăng
 on:
   schedule:
     - cron: '17 1,3,5,7,9,12 * * *'   # 8h tới 19h giờ Việt Nam
@@ -14,9 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/ty-gia.py > ty-gia.json && cat ty-gia.json
+      - name: Lấy giá xăng, hỏng thì giữ bản trước để không ảnh hưởng tỷ giá
+        run: |
+          curl -sf https://raw.githubusercontent.com/${{ github.repository }}/ty-gia/xang.json -o cu.json || true
+          python3 .github/gia-xang.py cu.json > xang.json || { echo '::warning::Không lấy được giá xăng, giữ bản trước'; cp cu.json xang.json || rm -f xang.json; }
       - name: Ghi vào nhánh ty-gia, luôn chỉ có một commit
         run: |
-          mkdir ra && cp ty-gia.json ra/ && cd ra && git init -qb ty-gia
+          mkdir ra && cp ty-gia.json ra/ && { [ ! -f xang.json ] || cp xang.json ra/; } && cd ra && git init -qb ty-gia
           git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add ty-gia.json && git commit -qm "Tỷ giá mới"
+          git add . && git commit -qm "Tỷ giá, giá xăng mới"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ty-gia
