@@ -38,7 +38,7 @@ const ME={Kim:'Thổ',Mộc:'Thủy',Thủy:'Kim',Hỏa:'Mộc',Thổ:'Hỏa'};
 function cung(y,nam){let k=nam?mod(11-y%9,9):(y%9+4)%9;k=k||9;if(k===5)k=nam?2:8;return QUE[k]}
 
 const T=()=>today();
-const S={tab:'toi',ich:'',st:'',cal:'',sel:T(),mo:{},khoa:true,vn:T(),mu:'Cho mượn',loc:'con',nsAi:'toi',nsMuc:'tq',nsH:null,nsX:'',nsSua:false,nsTim:''};
+const S={tab:'toi',ich:'',st:'',cal:'',sel:T(),mo:{},khoa:true,vn:T(),mu:'Cho mượn',loc:'con',nsAi:'nhap',nsMuc:'tq',nsH:null,nsX:'',nsSua:false,nsTim:''};
 const tg={phut:25,con:25*60,den:0,nghi:false,viec:'',...LS.js('hen',{})},luuTg=()=>LS.set('hen',JSON.stringify(tg));
 
 /* ---- Mốc theo ngày ---- */
@@ -324,7 +324,7 @@ taiTt(){ttLoi='';ve(1,1);layTt(1)},
 doiK(){hop('Đổi mật khẩu ngăn khóa','<form id="doiF"><label for="k0">Mật khẩu hiện tại</label><input id="k0" type="password" autocomplete="current-password"><label for="k1">Mật khẩu mới, từ 10 ký tự</label><input id="k1" type="password" autocomplete="new-password"><label for="k2">Nhập lại mật khẩu mới</label><input id="k2" type="password" autocomplete="new-password"><p class="er" id="er" role="alert"></p><button class="btn main full">Đổi</button></form>')},
 quenK(){hop('Quên mật khẩu ngăn khóa',`<p>Không có cách mở lại nội dung cũ. Bạn chỉ có thể xóa ${D.nk.length} mục trong ngăn và tạo ngăn mới.</p><form id="xoaK"><label for="xN">Gõ chữ XOA để xác nhận</label><input id="xN" autocomplete="off" autocapitalize="characters"><p class="er" id="er" role="alert"></p><button class="btn del full">Xóa ngăn và tạo lại</button></form>`)},
 hs(){const h=D.hs;hop('Tên và ngày sinh',`<form id="hsF"><label for="hsT">Họ tên đầy đủ</label><input id="hsT" value="${esc(h.ten)}" autocomplete="off"><label for="hsS">Ngày sinh dương lịch</label><input id="hsS" type="date" min="1900-02-01" max="${T()}" value="${h.sinh}"><label for="hsG">Giới tính (dùng cho phong thủy)</label><select id="hsG">${['Nam','Nữ'].map(g=>`<option${g===h.gioi?' selected':''}>${g}</option>`).join('')}</select>${nsThem('hs',h)}<p class="er" id="er" role="alert"></p><button class="btn main full">Tính</button></form>`)},
-khoa(){dongNgan();ve()},nsSua(){S.nsSua=true;ve()},nsMoi(){S.nsH=null;S.nsX='';S.nsSua=true;ve()},nsDs(){S.nsTim='';S.nsH=null;S.nsX='';S.nsSua=false;ve()},nsXoa(){const f=luiLai();D.nsx=D.nsx.filter(r=>r.id!==S.nsX);luu();HD.nsDs();bao('Đã xóa khỏi danh sách.',f)},nsLuu(){const f=luiLai();S.nsX=luuNsx(S.nsH);ve(1);bao('Đã lưu vào danh sách.',f)},nsChep(){const r=nsTinh(nsHoSo());chep(nsTomTat(r,nsLoi(r)))},xemVn(){S.vn=S.sel;S.tab='ich';S.ich='vn';ve()},
+khoa(){dongNgan();ve()},nsSua(){S.nsSua=true;ve()},nsDs(){nsVe('xem')},nsXoa(){const f=luiLai();D.nsx=D.nsx.filter(r=>r.id!==S.nsX);luu();HD.nsDs();bao('Đã xóa khỏi danh sách.',f)},nsLuu(){const f=luiLai();S.nsX=luuNsx(S.nsH);S.nsAi='xem';ve(1);bao('Đã lưu vào danh sách.',f)},nsChep(){const r=nsTinh(nsHoSo());chep(nsTomTat(r,nsLoi(r)))},xemVn(){S.vn=S.sel;S.tab='ich';S.ich='vn';ve()},
 daoTien(){const v=lay('tien');D.tv.tien={...v,a:v.b,b:v.a};luu();ve(1)},daoDv(){const v=lay('dv');D.tv.dv={...v,a:v.b,b:v.a};luu();ve(1)},doiDau(){const v=lay('dv');datC('dv','x',String(v.x).trim().startsWith('-')?String(v.x).trim().slice(1):'-'+v.x);ve(1)},
 ghiCan(){const v=lay('bmi'),f=luiLai(),t=T();D.cn=D.cn.filter(x=>x.d!==t);D.cn.push({id:rid(),d:t,kg:so(v.w,1)});luu();ve(1);bao('Đã lưu '+nf(so(v.w,1),1)+' kg cho hôm nay.',f)},
 nhacDh(){const v=lay('gui'),q=C.gui.t(v),f=luiLai();D.viec.push({id:rid(),ten:'Đáo hạn tiết kiệm '+gon(so(v.P)),han:q.den,lap:'Không',ghichu:'Lãi khoảng '+nf(q.lai)+' đ'});luu();bao('Đã thêm vào ngày '+dmy(q.den)+'.',f)},
@@ -393,7 +393,7 @@ else if(d.nhac){const c=new Set(nhacCo(sua.t,$('f_nhac').value,oGio()));c.has(d.
 else if(d.doi){const{t,id}=XEM,r=D[t].find(x=>x.id===id),f=luiLai();doiNgay(r,cong(r.han>T()?r.han:T(),+d.doi));luu();$('dlg').close();ve(1);bao('Đã '+(d.doi==='0'?'đặt':'dời')+' sang '+dmy(r.han)+'.',f)}
 else if(d.dong){const r=D.gc.find(x=>x.id===XEM.id),L=r.nd.split('\n');L[d.dong]=L[d.dong].replace(DONG,(_,a,x,c)=>a+(x===' '?'[x] ':'[ ] ')+c);r.nd=L.join('\n');luu();ve(1);const y=$('dlg').scrollTop;xem('gc',r);$('dlg').scrollTop=y;$('dlg').querySelector(`[data-dong="${d.dong}"]`).focus({preventScroll:true})}
 else if(d.them)form(d.them,{kp:d.kp,lap:'Không',lich:'Dương',kieu:S.mu,ngay:d.them==='sk'||d.them==='mu'?(S.tab==='lich'?S.sel:T()):'',han:S.tab==='lich'&&d.them==='viec'?S.sel:''},1);
-else if(d.seg){const i=d.seg.indexOf(':');S[d.seg.slice(0,i)]=d.seg.slice(i+1);ve()}
+else if(d.seg){const i=d.seg.indexOf(':');if(d.seg.startsWith('nsAi'))return nsVe(d.seg.slice(i+1));S[d.seg.slice(0,i)]=d.seg.slice(i+1);ve()}
 else if(d.nsm){S.nsMuc=d.nsm;ve(1);const m=$('m').querySelector('.nsm');if(m.getBoundingClientRect().top<0)scrollTo(0,m.offsetTop-70);const b=m.querySelector('.on');m.scrollLeft=b.offsetLeft-(m.clientWidth-b.offsetWidth)/2-m.offsetLeft}
 else if('nhan'in d){S.nhan=d.nhan;ve(1)}
 else if(d.xoahu){const f=luiLai();D.nk=D.nk.filter(x=>x.id!==d.xoahu);NK=NK.filter(x=>x.id!==d.xoahu);luu();ve(1);bao('Đã xóa.',()=>{f.sau=muc(D);f();moLaiNgan().then(()=>ve(1))})}
