@@ -27,7 +27,7 @@ let dangGui=false,lanNua=false,henT,thua=0;const TT={loi:LS.get('key')?'':'',luc
 async function goi(o,n=NOI_G(),cho=60000){const c=new AbortController(),t=setTimeout(()=>c.abort(),cho);try{const r=await fetch(n.url,{method:'POST',redirect:'follow',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:n.key,...o})});const s=await r.text();let j;try{j=JSON.parse(s)}catch(e){throw Error('Link không trả về dữ liệu. Kiểm tra lại phần Triển khai: quyền truy cập phải là Bất kỳ ai.')}if(!j.ok){const e=Error(j.loi||'Google báo lỗi.');e.sai=j.sai;throw e}return j}catch(e){if(e.name==='AbortError')throw Error('Google trả lời quá chậm.');if(e instanceof TypeError)throw Error(navigator.onLine===false?'Đang mất mạng.':'Không gọi được Google.');throw e}finally{clearTimeout(t)}}
 const DAI=45000,guiDuoc=()=>Object.values(Q).filter(k=>k.j.length<=DAI),quaDai=()=>Object.values(Q).filter(k=>k.j.length>DAI).length;   // phần Google từ chối cả lượt nếu có một mục quá dài
 /* Thói quen sửa ở hai máy: gộp phần tích thêm và bỏ tích của máy này vào bản trên Google */
-function gopTq(k){const q=Q[k.id],g=JSON.parse(q.goc),m=JSON.parse(q.j),r=JSON.parse(k.j),x=new Set(r.ng);m.ng.forEach(d=>g.ng.includes(d)||x.add(d));g.ng.forEach(d=>m.ng.includes(d)||x.delete(d));const o={...r,ten:m.ten!==g.ten?m.ten:r.ten,ng:[...x].sort()},j=JSON.stringify(o);
+function gopTq(k){const q=Q[k.id],g=JSON.parse(q.goc),m=JSON.parse(q.j),r=JSON.parse(k.j),x=new Set(r.ng);m.ng.forEach(d=>g.ng.includes(d)||x.add(d));g.ng.forEach(d=>m.ng.includes(d)||x.delete(d));const o={...r,...Object.fromEntries(['ten','gio','ngl'].filter(f=>m[f]!==g[f]).map(f=>[f,m[f]])),ng:[...x].sort()},j=JSON.stringify(o);
 dat1(k.id,'tq',o);if(j===k.j){B[k.id]=[k.l,k.j,k.s];delete Q[k.id]}else{const s=luc(Math.max(k.s,q.s));B[k.id]=['tq',j,s];Q[k.id]={id:k.id,l:'tq',j,s,goc:k.j}}}
 const hen=ms=>{clearTimeout(henT);henT=setTimeout(dongBo,ms)};
 async function dongBo(){if(!LS.get('key'))return false;if(dangGui){lanNua=true;return false}dangGui=true;lanNua=false;let doi=false,ok=false;const ma=LS.get('key');
@@ -43,15 +43,18 @@ finally{dangGui=false}
 if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac()}}return ok}
 
 /* Danh sách nhắc gửi sang Google Calendar: 180 ngày tới, không bao giờ có Ngăn khóa */
-function nhacDs(){const a=T(),b=cong(a,180),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=t==='ll'?p:phutNhac(r,g,p);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
+function nhacDs(){const a=T(),b=cong(a,180),b30=cong(a,30),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=['ll','tq','kl'].includes(t)?p:phutNhac(r,g,p);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
 D.viec.forEach(r=>{if(r.han&&!r.xong)kyViec(r,a,b,60).forEach(d=>them('viec',r,d,r.ten,r.gio,r.gio?[0]:0))});
 D.sk.forEach(r=>{const[h,m]=(r.gio||'0:0').split(':').map(Number);cacKy(r.ngay,r.lap,a,b,60).forEach(d=>them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0))});
-D.bc.forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han&&!r.xong)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''))});
-D.kp.forEach(r=>{if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten)});
+D.bc.forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han&&!r.xong)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''),r.gio)});
+D.kp.forEach(r=>{if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten,r.gio);
+const c=nglCo('kp',r.ngl);for(let d=a;c.length&&d<=b30&&(!r.den||d<r.den||d===r.den&&!nhacCo('kp',r.nhac,r.gio).includes('0'));d=cong(d,1))if(c.includes(mod(dn(d)+4,7)))them('kl',r,d,r.ten,r.gio,[0])});
+D.tq.forEach(r=>{const c=nglCo('tq',r.ngl);if(r.gio)for(let d=a;d<=b30;d=cong(d,1))if(c.includes(mod(dn(d)+4,7))&&!r.ng.includes(d))them('tq',r,d,r.ten,r.gio,[0])});
 D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(x.tuoi?' ('+x.tuoi+' tuổi)':''),'',[0,660,4320])));
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});
 D.ng.forEach(r=>{const d=hanLL(r);if(d)them('ll',r,d,'Hỏi thăm '+r.ten,'',[0])});
-return Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1).slice(0,300)}
+/* Nhắc đều (kế hoạch, thói quen) chỉ ghi trước 30 ngày và có phần riêng, để không đẩy mất sinh nhật hay hạn ở xa. Phần Google nhận tối đa 400 */
+const L=Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1),deu=n=>/^(tq|kl):/.test(n.k),Z=L.filter(deu).slice(0,180);return[...L.filter(n=>!deu(n)).slice(0,Math.min(300,400-Z.length)),...Z]}
 /* Mốc nhắc riêng của mục: '' là theo mặc định, 'tat' là không báo, còn lại là danh sách mã trong NHAC */
 const phutNhac=(r,g,md)=>{if(!r.nhac)return md;const[h,m]=(g||'07:00').split(':').map(Number),P={0:0,'30p':30,toi:h*60+m+240,3:4320,7:10080};return r.nhac==='tat'?[]:r.nhac.split(',').map(k=>P[k]).filter(x=>x!==undefined)};
 let dangLich=false;
