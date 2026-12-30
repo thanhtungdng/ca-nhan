@@ -25,3 +25,7 @@ Tỷ giá Vietcombank do GitHub Actions lấy vài lần mỗi ngày, ghi vào n
 ## Lấy từ app Gia Đình và Chi Tiêu
 
 Ở Cài đặt, bấm **Nối** rồi nhập mã đang dùng để vào từng app. Góc Riêng chỉ gọi lệnh đọc có sẵn (`all` của Gia Đình; `init`, `summary` của Chi Tiêu), không phải sửa Apps Script. Mã và bản rút gọn chỉ nằm trên máy, không vào Google Sheet hay file sao lưu. Code ở `nguon.js`.
+
+## Ngày lễ
+
+Danh sách ngày lễ (`LE`) và kỳ nghỉ đã công bố (`NGHI`) nằm trong `vannien.js`. Mỗi năm, khi có thông báo lịch nghỉ, thêm một nhóm vào `NGHI`. Năm chưa có thì app chỉ tô đúng ngày lễ, chưa tính nghỉ bù.

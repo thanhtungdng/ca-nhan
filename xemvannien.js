@@ -1,6 +1,10 @@
 /* Màn hình Lịch vạn niên. Tính ở vannien.js.
    S.vn: ngày đang xem. S.vlM: ngay | thang | chon | doi. S.vlV: việc đang chọn. S.vlH: tìm trong bao nhiêu ngày. S.vlN: id người cần tránh xung. S.vlG: giờ đang mở. */
 const VL_A = '1900-02-01', VL_B = '2099-11-01', vlKep = d => d < VL_A ? VL_A : d > VL_B ? VL_B : d;
+const vlChuong = h => { const b = leNhac().includes(h[0]); return `<button class="ib vl-ch${b ? ' on' : ''}" data-vl="nhacle:${h[0]}" aria-pressed="${b}" aria-label="Nhắc ${h[1]} hằng năm">${vlBt(b)}</button>`; };
+const vlBt = b => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"${b ? ' fill="currentColor"' : ''}/>${b ? '' : '<path d="M4 4l16 16"/>'}</svg>`;
+/* Dòng lễ dùng chung cho màn Lịch của app */
+const leDong = d => { const L = leNgay(d).map(r => r[1]); if (nghiLe(d)) L.push('Nghỉ lễ'); return L.length ? `<p class="vl-ky">${L.join(' · ')}</p>` : ''; };
 Object.assign(S, { vlM: 'ngay', vlV: 'cuoi', vlH: 90, vlN: null, vlCT: false, vlDu: 8, vlG: -1, vlD: '', vlL: null });
 function vlNguoi() {   // mình, người quen có năm sinh, người đã xem ở Phân tích ngày sinh; trùng tên và ngày sinh thì lấy một
   const L = [...(D.hs.sinh ? [{ id: 'toi', ten: D.hs.ten || 'Bạn', sinh: D.hs.sinh }] : []), ...nsQuen(), ...D.nsx.map(r => ({ id: r.id, ten: r.ten || dmy(r.sinh), sinh: r.sinh }))], co = new Set();
@@ -14,7 +18,7 @@ const vlLy = L => L.map(([p, t, s]) => `<div class="row vl-ly"><span class="vl-p
 
 const VLM = {
   ngay() {
-    const d = S.vn, toi = vlToi(), r = xetNgay(d, '', toi), x = r.x, p = pt(d), le = leNgay(d), cn = thu(d) === THU[0] || nghiLe(d), G = gioNgay(d), h = huongNgay(d), nay = d === T();
+    const d = S.vn, toi = vlToi(), r = xetNgay(d, '', toi), x = r.x, p = pt(d), le = leNgay(d).map(r => r[1]), cn = thu(d) === THU[0] || nghiLe(d), G = gioNgay(d), h = huongNgay(d), nay = d === T();
     const gNay = nay ? Math.floor(((new Date()).getHours() + 1) / 2) % 12 : -1, g = G[S.vlG >= 0 ? S.vlG : nay ? gNay : G.findIndex(o => o.tot)];
     const V = VK.map(v => [v, xetNgay(d, v, toi).muc]), nhom = (ten, f, l) => { const L = V.filter(o => f(o[1])); return L.length ? `<div class="vl-nh"><b class="${l}">${ten}</b><div class="chips">${L.map(([v]) => `<button data-vl="ly:${v}">${VIEC[v][0]}</button>`).join('')}</div></div>` : ''; };
     const cong2 = r.ly.filter(l => l[0] > 0).slice(0, 4).map(l => l[1]), tru = r.ly.filter(l => l[0] < 0).slice(0, 4).map(l => l[1]);
@@ -36,13 +40,15 @@ ${nhom('Hợp', m => m > 1, 'ok')}${nhom('Làm được, không nổi bật', m 
 <div class="card pad vl-ct"><details><summary>Lý do đầy đủ (${r.ly.length})</summary>${vlLy(r.ly)}</details><details><summary>Thông số của ngày</summary><dl><dt>Nạp âm</dt><dd>${NA[Math.floor(x.g / 2)]}</dd><dt>Hoàng đạo</dt><dd>${x.hd ? 'Ngày hoàng đạo' : 'Ngày hắc đạo'} ${x.sao}</dd><dt>Trực</dt><dd>${x.truc}: hợp ${TRUC_V[x.tr][3]}; kiêng ${TRUC_V[x.tr][4]}</dd><dt>Sao trong 28 tú</dt><dd>${TU28[x.tu][1]}, ${LOAI_TU[TU28[x.tu][2]]}</dd><dt>Sao tốt</dt><dd>${x.tot.map(s => s[0]).join(', ') || 'Không có'}</dd><dt>Sao xấu</dt><dd>${x.xau.map(s => s[0]).join(', ') || 'Không có'}</dd></dl></details>${vlCach()}</div></div></div>`;
   },
   thang() {
-    const [y, m] = pt(S.vn), d1 = iso(y, m, 1), n = last(y, m), toi = vlToi(), L = Array.from({ length: n }, (_, i) => iso(y, m, i + 1)), R = L.map(d => xetNgay(d, '', toi)), co = new Set(ca(moc(d1, L[n - 1], 1), ngoaiGd(d1, L[n - 1])).map(o => o.d)), k = S.vn, r = R[pt(k)[2] - 1];
-    const MD = L.map((d, i) => { const l = R[i].x.l, t = [...leNgay(d)], q = ramMung(l); if (q && !t.some(a => /Mùng|Rằm|Tết|Vu Lan|Phật/.test(a))) t.push(q); if (R[i].x.tiet1) t.push('Tiết ' + R[i].x.tiet1); if (nghiLe(d)) t.push('Nghỉ lễ'); return [d, t, l]; }).filter(o => o[1].length);
-    return `<div class="doi"><div><div class="card pad"><div class="vl-chon"><button class="ib" data-vl="thang:-1" aria-label="Tháng trước">${ic('left')}</button><select id="vlTh" aria-label="Tháng">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === m ? ' selected' : ''}>Tháng ${i + 1}</option>`).join('')}</select><input id="vlNa" type="number" inputmode="numeric" min="1900" max="2099" value="${y}" aria-label="Năm"><button class="ib" data-vl="thang:1" aria-label="Tháng sau">${ic('right')}</button></div>
-<div class="cal vl-cal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => `<span>${t}</span>`).join('')}${'<span></span>'.repeat(mod(dn(d1) + 3, 7))}${L.map((d, i) => { const q = R[i], l = q.x.l, cn = thu(d) === THU[0] || nghiLe(d); return `<button data-vl="o:${d}" class="${q.muc > 1 ? 'tot' : q.muc ? '' : 'xau'}${cn ? ' cn' : ''}${d === k ? ' sel' : d === T() ? ' now' : ''}${co.has(d) ? ' has' : ''}" aria-label="${thu(d)} ${dmy(d)}, ${vlAm(l)} âm, ${MUC[q.muc].toLowerCase()}${co.has(d) ? ', có mốc của bạn' : ''}">${i + 1}<small>${l.d === 1 ? l.d + '/' + l.m + (l.leap ? 'n' : '') : l.d}</small></button>`; }).join('')}</div>
-<div class="chu vl-chu"><span><i class="tot"></i>Ngày tốt</span><span><i class="xau"></i>Nên tránh</span><span><i class="has"></i>Mốc của bạn</span></div></div>${k.slice(0, 7) === T().slice(0, 7) ? '' : `<button class="btn full" data-vl="o:${T()}">Về tháng này</button>`}</div>
-<div><button class="card vl-tt" data-vl="d:${k}"><span class="op"><span class="t">${thu(k)}, ${dmy(k)}</span><span class="s">${vlAm(r.x.l)} âm, ngày ${r.x.cc}, trực ${r.x.truc}</span></span>${vlTag(r.muc)}${ic('right')}</button>
-<h2>Đáng nhớ trong tháng</h2>${the(MD.map(([d, t, l]) => `<button class="row nutd" data-vl="d:${d}">${oNgay(d)}<span class="op"><span class="t">${t.join(', ')}</span><span class="s">${thu(d)}, ${l.d}/${l.m} âm</span></span></button>`).join(''))}</div></div>`;
+    const [y, m] = pt(S.vn), d1 = iso(y, m, 1), n = last(y, m), toi = vlToi(), L = Array.from({ length: n }, (_, i) => iso(y, m, i + 1)), R = L.map(d => xetNgay(d, '', toi)), H = L.map(leNgay), co = new Set(ca(moc(d1, L[n - 1], 1), ngoaiGd(d1, L[n - 1])).map(o => o.d)), k = S.vn, r = R[pt(k)[2] - 1];
+    const LE1 = L.flatMap((d, i) => H[i].map(h => [d, h, R[i].x.l])), MOC = L.flatMap((d, i) => [ramMung(R[i].x.l), R[i].x.tiet1 && R[i].x.tiet1 !== 'Thanh minh' ? R[i].x.tiet1 : ''].filter(Boolean).map(t => [d, t])), KY1 = NGHI.filter(q => q[0] <= L[n - 1] && q[1] >= d1 && q[0] !== q[1]);
+    return `<div class="doi vl-rong"><div><div class="card vl-kh"><div class="vl-chon"><button class="ib" data-vl="thang:-1" aria-label="Tháng trước">${ic('left')}</button><span><select id="vlTh" aria-label="Tháng">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === m ? ' selected' : ''}>Tháng ${i + 1}</option>`).join('')}</select><select id="vlNa" aria-label="Năm">${Array.from({ length: 200 }, (_, i) => `<option${i + 1900 === y ? ' selected' : ''}>${i + 1900}</option>`).join('')}</select></span><button class="ib" data-vl="thang:1" aria-label="Tháng sau">${ic('right')}</button></div>
+<div class="vl-cal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => `<span class="${t === 'CN' ? 'cn' : ''}">${t}</span>`).join('')}${'<i></i>'.repeat(mod(dn(d1) + 3, 7))}${L.map((d, i) => { const q = R[i], l = q.x.l, ng = nghiLe(d), cn = ng || thu(d) === THU[0], h = H[i], chu = (h.find(z => z[3] === 'n' && z[2]) || h.find(z => z[2]) || [, , ng ? l.m === 1 && l.d < 10 && !l.leap ? 'Mùng ' + l.d : 'Nghỉ' : ''])[2]; return `<button data-vl="o:${d}" class="${ng ? 'nghi' : ''}${cn ? ' cn' : ''}${d === k ? ' sel' : ''}${d === T() ? ' now' : ''}${co.has(d) ? ' has' : ''}" aria-pressed="${d === k}" aria-label="${[thu(d) + ' ' + dmy(d), vlAm(l) + ' âm', MUC[q.muc].toLowerCase(), ...h.map(z => z[1]), ng && 'ngày nghỉ', co.has(d) && 'có mốc của bạn'].filter(Boolean).join(', ')}"><b>${i + 1}</b><small class="${q.muc > 1 ? 'tot' : q.muc ? '' : 'xau'}${l.d === 1 ? ' m1' : ''}">${l.d === 1 ? l.d + '/' + l.m + (l.leap ? 'n' : '') : l.d}</small>${chu ? `<em>${chu}</em>` : ''}</button>`; }).join('')}</div>
+<div class="chu vl-chu"><span><i class="tot"></i>Ngày tốt</span><span><i class="xau"></i>Nên tránh</span><span><i class="nghi"></i>Nghỉ lễ</span><span><i class="has"></i>Mốc của bạn</span></div></div>${k.slice(0, 7) === T().slice(0, 7) ? '' : `<button class="btn full" data-vl="o:${T()}">Về tháng này</button>`}</div>
+<div><button class="card vl-tt" data-vl="d:${k}"><span class="op"><span class="t">${thu(k)}, ${dmy(k)}</span><span class="s">${[...leNgay(k).map(h => h[1]), vlAm(r.x.l) + ' âm', 'trực ' + r.x.truc].join(', ')}</span></span>${vlTag(r.muc)}${ic('right')}</button>
+<h2>Ngày lễ trong tháng</h2>${KY1.map(q => `<p class="vl-ky"><b>Nghỉ ${LE.find(h => h[0] === q[2])[1]}</b> từ ${dmy(q[0]).slice(0, 5)} đến ${dmy(q[1]).slice(0, 5)}, ${dn(q[1]) - dn(q[0]) + 1} ngày</p>`).join('')}${LE1.length ? the(LE1.map(([d, h, l]) => `<div class="row"><button class="vl-le" data-vl="d:${d}">${oNgay(d)}<span class="op"><span class="t">${h[1]}</span><span class="s">${thu(d)}, ${l.d}/${l.m} âm${h[3] === 'n' ? ', nghỉ' : ''}</span></span></button>${vlChuong(h)}</div>`).join('')) : trong('Tháng này không có ngày lễ.')}
+<button class="btn full" data-vl="dsle">Chọn ngày lễ được nhắc</button>
+<h2>Rằm, mùng một, tiết khí</h2><div class="card vl-moc">${MOC.map(([d, t]) => `<button data-vl="d:${d}"><b>${dmy(d).slice(0, 5)}</b>${t}</button>`).join('')}</div></div></div>`;
   },
   chon() {
     const v = S.vlV, N = vlNguoi(), c = vlChon(), id = c.map(p => p.id), t = T(), L = [];
@@ -66,14 +72,26 @@ ${sau.length ? `<h2>Ngày ${a[0]}/${a[1]} âm các năm tới</h2>${the(sau.map(
   }
 };
 const vlKim = h => { const g = i => (i * 45 - 90) * PI / 180, o = [[h.hy, 'ok', 'Hỷ'], [h.tai, 'ok', 'Tài'], ...(h.hac === null ? [] : [[h.hac, 'no', 'Hạc']])]; return `<svg viewBox="-80 -80 160 160" role="img" aria-label="La bàn: Hỷ thần ${HUONG8[h.hy]}, Tài thần ${HUONG8[h.tai]}${h.hac === null ? '' : ', Hạc thần ' + HUONG8[h.hac]}"><circle r="50"/>${HUONG8.map((t, i) => { const q = o.filter(z => z[0] === i), x = Math.cos(g(i)), y = Math.sin(g(i)); return (q.length ? `<path class="${q[0][1]}" d="M0 0L${(50 * Math.cos(g(i - .5))).toFixed(1)} ${(50 * Math.sin(g(i - .5))).toFixed(1)}A50 50 0 0 1 ${(50 * Math.cos(g(i + .5))).toFixed(1)} ${(50 * Math.sin(g(i + .5))).toFixed(1)}Z"/><text class="${q[0][1]}" x="${(33 * x).toFixed(1)}" y="${(33 * y + (q.length > 1 ? -3 : 4)).toFixed(1)}">${q.map((z, j) => j ? `<tspan x="${(33 * x).toFixed(1)}" dy="14">${z[2]}</tspan>` : z[2]).join('')}</text>` : '') + `<text x="${(66 * x).toFixed(1)}" y="${(66 * y + 5).toFixed(1)}">${['B', 'ĐB', 'Đ', 'ĐN', 'N', 'TN', 'T', 'TB'][i]}</text>`; }).join('')}</svg>`; };
-const vlCach = () => `<details><summary>Cách tính và nguồn</summary><p class="s">Âm lịch theo thuật toán Hồ Ngọc Đức, giờ Việt Nam. Hoàng đạo và các sao theo tháng âm lịch. Trực và Thiên xá theo tiết khí.</p><p class="s">Các sao lấy từ bảng có ít nhất hai nguồn khớp nhau, gồm bài chú giải cách xem ngày của Phan Kế Bính và lịch Việt hiện hành. Sao chỉ có một nguồn thì không đưa vào.</p><p class="s">Điểm cộng trừ và bốn mức đánh giá do app tự đặt để gộp các yếu tố, không có trong sách cổ. Có khi hai quy tắc trái nhau, ví dụ Thiên hỷ hợp cưới hỏi và Cô thần kiêng cưới hỏi luôn rơi cùng ngày.</p><p class="s">Ngày nghỉ lễ năm 2027 theo cổng thông tin Chính phủ. Các năm sau chưa có lịch nghỉ nên app chỉ ghi ngày lễ.</p></details>`;
+const vlCach = () => `<details><summary>Cách tính và nguồn</summary><p class="s">Âm lịch theo thuật toán Hồ Ngọc Đức, giờ Việt Nam. Hoàng đạo và các sao theo tháng âm lịch. Trực và Thiên xá theo tiết khí.</p><p class="s">Các sao lấy từ bảng có ít nhất hai nguồn khớp nhau, gồm bài chú giải cách xem ngày của Phan Kế Bính và lịch Việt hiện hành. Sao chỉ có một nguồn thì không đưa vào.</p><p class="s">Điểm cộng trừ và bốn mức đánh giá do app tự đặt để gộp các yếu tố, không có trong sách cổ. Có khi hai quy tắc trái nhau, ví dụ Thiên hỷ hợp cưới hỏi và Cô thần kiêng cưới hỏi luôn rơi cùng ngày.</p><p class="s">Kỳ nghỉ năm 2027 theo thông báo của Bộ Nội vụ và Bộ luật Lao động sửa đổi, áp dụng cho người nghỉ thứ bảy, chủ nhật. Năm chưa công bố lịch nghỉ thì app chỉ tô đúng ngày lễ, chưa tính nghỉ bù.</p></details>`;
 U.vn = () => '<div class="vl-seg">' + seg('vlM', [['ngay', 'Ngày'], ['thang', 'Tháng'], ['chon', 'Chọn ngày'], ['doi', 'Đổi lịch']]) + '</div>' + VLM[S.vlM]() + TK;
 
 function vlLyViec(v) {
   const r = xetNgay(S.vn, v, vlToi());
   hop(VIEC[v][0], `<div class="vl-hd">${vlTag(r.muc)}<span class="s">${thu(S.vn)}, ${dmy(S.vn)}</span></div>${r.chan.length ? `<p>Xếp vào nên tránh vì ${esc(r.chan.join(', '))}.</p>` : ''}${the(vlLy(r.ly))}<button class="btn main full" data-vl="tim:${v}">Tìm ngày khác để ${VIEC[v][1]}</button>`);
 }
+/* Bảng chọn ngày lễ được nhắc: bấm là lưu ngay */
+function vlKe(r) {   // lần tới của một ngày lễ
+  for (let i = 0, d = T(); i < 400; i++, d = cong(d, 1)) if (leNgay(d).includes(r)) return d; return '';
+}
+function vlDsLe() {
+  const c = leNhac(), noi = LS.get('key') && NOI_L();
+  hop('Nhắc ngày lễ hằng năm', `<p class="hint">${noi ? 'Báo ra điện thoại lúc 20:00 hôm trước và 7:00 đúng ngày, năm nào cũng lặp lại.' : 'Đang chỉ hiện trong app. Nối lịch nhắc trong Cài đặt để có báo ra điện thoại.'}</p>` + ['n', 'p', 'k'].map(g => { const L = LE.filter(r => r[3] === g).map(r => [r, vlKe(r)]).sort((a, b) => a[1] < b[1] ? -1 : 1), het = L.every(([r]) => c.includes(r[0])); return `<h2>${LE_NHOM[g]}<button class="link" data-vl="nhom:${g}">${het ? 'Tắt hết' : 'Bật hết'}</button></h2>` + the(L.map(([r, d]) => `<label class="row vl-nl"><span class="op"><span class="t">${r[1]}</span><span class="s">${d ? thu(d) + ', ' + dmy(d) + (r[4].startsWith('a:') ? ', ' + r[4].slice(2).replace('-', '/') + ' âm' : '') : ''}</span></span><input type="checkbox" data-le="${r[0]}"${c.includes(r[0]) ? ' checked' : ''}></label>`).join('')); }).join(''));
+}
+function vlDatLe(ds) { const x = LE.map(r => r[0]).filter(i => ds.includes(i)); D.hs = { ...D.hs, le: x.join(',') || 'tat' }; luu(); }
 const VLA = {
+  le(d) { Object.assign(S, { tab: 'ich', ich: 'vn', st: '', vn: vlKep(d), vlM: 'ngay', vlG: -1 }); ve(); },
+  nhacle(i) { const c = leNhac(), b = c.includes(i), ten = LE.find(r => r[0] === i)[1]; vlDatLe(b ? c.filter(x => x !== i) : [...c, i]); ve(1); bao(b ? 'Đã tắt nhắc ' + ten + '.' : 'Sẽ nhắc ' + ten + ' hằng năm.'); },
+  dsle: vlDsLe, nhom(g) { const L = LE.filter(r => r[3] === g).map(r => r[0]), c = leNhac(), het = L.every(i => c.includes(i)); vlDatLe(het ? c.filter(i => !L.includes(i)) : [...c, ...L]); const t = $('dlg').scrollTop; vlDsLe(); $('dlg').scrollTop = t; ve(1); },
   m(x) { S.vlM = x; if (x === 'chon') S.vlDu = 8; ve(); },
   d(x) { S.vn = vlKep(x); S.vlG = -1; S.vlM = 'ngay'; ve(); }, o(x) { S.vn = vlKep(x); ve(1); },
   ngay(x) { S.vn = vlKep(cong(S.vn, +x)); S.vlG = -1; ve(1); }, thang(x) { S.vn = vlKep(addM(S.vn, +x)); ve(1); },
@@ -85,8 +103,9 @@ const VLA = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-vl]'); if (!b) return; const [k, ...r] = b.dataset.vl.split(':'); VLA[k](r.join(':')); });
 document.addEventListener('change', e => {
   const x = e.target, so = () => { const n = Math.round(+x.value); return n >= +x.min && n <= +x.max ? n : 0; };
+  if (x.dataset.le) { const c = leNhac(); vlDatLe(x.checked ? [...c, x.dataset.le] : c.filter(i => i !== x.dataset.le)); return ve(1); }
   if (x.id === 'vlTh') S.vn = vlKep(iso(pt(S.vn)[0], +x.value, Math.min(pt(S.vn)[2], last(pt(S.vn)[0], +x.value))));
-  else if (x.id === 'vlNa') { const n = so(), p = pt(S.vn); if (n) S.vn = vlKep(iso(n, p[1], Math.min(p[2], last(n, p[1])))); else bao('Năm từ 1900 tới 2099.'); }
+  else if (x.id === 'vlNa') { const p = pt(S.vn); S.vn = vlKep(iso(+x.value, p[1], Math.min(p[2], last(+x.value, p[1])))); }
   else if (x.id === 'vlH') { S.vlH = +x.value; S.vlDu = 8; } else if (x.id === 'vlCT') { S.vlCT = x.checked; S.vlDu = 8; }
   else if (x.id === 'vlD') { if (x.value >= VL_A && x.value <= VL_B) S.vlD = x.value; }
   else if (x.id === 'vlAn') S.vlL[0] = +x.value; else if (x.id === 'vlAt') { S.vlL[1] = parseInt(x.value, 10); S.vlL[3] = /n$/.test(x.value); }

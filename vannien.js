@@ -132,16 +132,37 @@ function huongNgay(d) {   // số là vị trí trong HUONG8; hac null: ở trê
   return { hy: HY[c % 5], tai: TAI[c], hac };
 }
 
-/* ---- Ngày lễ ---- */
-const LE_D = { '01-01': 'Tết Dương lịch', '02-03': 'Thành lập Đảng', '02-14': 'Lễ tình nhân', '02-27': 'Thầy thuốc Việt Nam', '03-08': 'Quốc tế Phụ nữ', '03-26': 'Thành lập Đoàn', '04-30': 'Giải phóng miền Nam', '05-01': 'Quốc tế Lao động', '05-07': 'Chiến thắng Điện Biên Phủ', '05-19': 'Sinh nhật Bác Hồ', '06-01': 'Quốc tế Thiếu nhi', '06-21': 'Báo chí Việt Nam', '06-28': 'Gia đình Việt Nam', '07-27': 'Thương binh Liệt sĩ', '08-19': 'Cách mạng tháng Tám', '09-02': 'Quốc khánh', '10-10': 'Giải phóng Thủ đô', '10-13': 'Doanh nhân Việt Nam', '10-20': 'Phụ nữ Việt Nam', '11-20': 'Nhà giáo Việt Nam', '11-24': 'Ngày Văn hóa Việt Nam', '12-22': 'Quân đội Nhân dân', '12-24': 'Đêm Giáng sinh', '12-25': 'Giáng sinh' };
-const LE_A = { '1-1': 'Mùng 1 Tết', '2-1': 'Mùng 2 Tết', '3-1': 'Mùng 3 Tết', '15-1': 'Tết Nguyên tiêu', '3-3': 'Tết Hàn thực', '10-3': 'Giỗ Tổ Hùng Vương', '15-4': 'Lễ Phật đản', '5-5': 'Tết Đoan ngọ', '15-7': 'Lễ Vu Lan', '15-8': 'Tết Trung thu', '23-12': 'Ông Công ông Táo' };
-/* Lịch nghỉ theo cổng thông tin Chính phủ, chỉ ghi năm đã công bố */
-const NGHI = [['2027-01-01', '2027-01-03'], ['2027-02-04', '2027-02-10'], ['2027-04-16', '2027-04-18'], ['2027-04-30', '2027-05-03'], ['2027-09-02', '2027-09-05'], ['2027-11-24', '2027-11-24']];
-const nghiLe = d => NGHI.some(([a, b]) => d >= a && d <= b);
+/* ---- Ngày lễ ----
+   id, tên đủ, chữ ngắn trong ô lịch, nhóm, ngày. Nhóm: n nghỉ hưởng lương, p lễ phổ biến, k ngày kỷ niệm (không tự nhắc).
+   Ngày: 'MM-DD' dương lịch; 'a:ngày-tháng' âm lịch; 'giao'; 't:tiết khí'; 'c:tháng-n' chủ nhật thứ n của tháng. Số cuối: có từ năm nào */
+const LE = [
+  ['tdl', 'Tết Dương lịch', 'Tết Dương', 'n', '01-01'], ['tet', 'Tết Nguyên đán', 'Mùng 1 Tết', 'n', 'a:1-1'], ['gto', 'Giỗ Tổ Hùng Vương', 'Giỗ Tổ', 'n', 'a:10-3'], ['304', 'Ngày Giải phóng miền Nam', 'Lễ 30/4', 'n', '04-30'], ['15', 'Quốc tế Lao động', 'Lễ 1/5', 'n', '05-01'],
+  ['277', 'Tổ quốc tri ân, Thương binh Liệt sĩ', 'Tri ân', 'n', '07-27', 2027], ['29', 'Quốc khánh', 'Quốc khánh', 'n', '09-02'], ['vh', 'Ngày Văn hóa Việt Nam', 'Văn hóa', 'n', '11-24', 2026],
+  ['ot', 'Ông Công ông Táo', 'Ông Táo', 'p', 'a:23-12'], ['gt', 'Giao thừa', 'Giao thừa', 'p', 'giao'], ['nt', 'Rằm tháng Giêng', 'Rằm Giêng', 'p', 'a:15-1'], ['val', 'Lễ tình nhân', 'Tình nhân', 'p', '02-14'], ['83', 'Quốc tế Phụ nữ', 'Phụ nữ 8/3', 'p', '03-08'],
+  ['ht', 'Tết Hàn thực', 'Hàn thực', 'p', 'a:3-3'], ['tm', 'Thanh minh', 'Thanh minh', 'p', 't:Thanh minh'], ['me', 'Ngày của Mẹ', 'Của Mẹ', 'p', 'c:5-2'], ['pd', 'Lễ Phật đản', 'Phật đản', 'p', 'a:15-4'], ['16', 'Quốc tế Thiếu nhi', 'Thiếu nhi', 'p', '06-01'],
+  ['cha', 'Ngày của Cha', 'Của Cha', 'p', 'c:6-3'], ['dn', 'Tết Đoan ngọ', 'Đoan ngọ', 'p', 'a:5-5'], ['gd', 'Ngày Gia đình Việt Nam', 'Gia đình', 'p', '06-28'], ['vl', 'Lễ Vu Lan', 'Vu Lan', 'p', 'a:15-7'], ['tt', 'Tết Trung thu', 'Trung thu', 'p', 'a:15-8'],
+  ['2010', 'Phụ nữ Việt Nam', 'Phụ nữ 20/10', 'p', '10-20'], ['2011', 'Nhà giáo Việt Nam', 'Nhà giáo', 'p', '11-20'], ['noel', 'Giáng sinh', 'Giáng sinh', 'p', '12-25'],
+  ['32', 'Thành lập Đảng', '', 'k', '02-03'], ['272', 'Thầy thuốc Việt Nam', 'Thầy thuốc', 'k', '02-27'], ['263', 'Thành lập Đoàn', '', 'k', '03-26'], ['75', 'Chiến thắng Điện Biên Phủ', '', 'k', '05-07'], ['195', 'Sinh nhật Bác Hồ', '', 'k', '05-19'], ['216', 'Báo chí Việt Nam', '', 'k', '06-21'],
+  ['198', 'Cách mạng tháng Tám', '', 'k', '08-19'], ['1010', 'Giải phóng Thủ đô', '', 'k', '10-10'], ['1310', 'Doanh nhân Việt Nam', '', 'k', '10-13'], ['2212', 'Quân đội Nhân dân', 'Quân đội', 'k', '12-22']
+];
+const LE_NHOM = { n: 'Ngày nghỉ hưởng lương', p: 'Lễ phổ biến', k: 'Ngày kỷ niệm' };
+/* Kỳ nghỉ đã công bố (Bộ Nội vụ, Bộ luật Lao động sửa đổi). Mỗi năm thêm một nhóm; năm chưa có thì chỉ tính đúng ngày lễ */
+const NGHI = [['2027-01-01', '2027-01-03', 'tdl'], ['2027-02-04', '2027-02-10', 'tet'], ['2027-04-16', '2027-04-18', 'gto'], ['2027-04-30', '2027-05-03', '304'], ['2027-07-27', '2027-07-27', '277'], ['2027-09-02', '2027-09-05', '29'], ['2027-11-24', '2027-11-24', 'vh']];
+const kyNghi = d => NGHI.find(([a, b]) => d >= a && d <= b), coLichNghi = y => NGHI.some(k => k[0].startsWith(y + '-'));
 function leNgay(d) {
-  const l = ngayDu(d).l, R = [], a = !l.leap && LE_A[l.d + '-' + l.m]; if (a) R.push(a);
-  const m = toLunar(cong(d, 1)); if (m.d === 1 && m.m === 1) R.push('Giao thừa');
-  const g = LE_D[d.slice(5)]; if (g) R.push(g); return R;
+  const x = ngayDu(d), [y, m, n] = pt(d), l = x.l, am = l.leap ? '' : 'a:' + l.d + '-' + l.m, giao = l.d > 28 && l.m === 12 && toLunar(cong(d, 1)).d === 1, cn = thu(d) === THU[0] ? 'c:' + m + '-' + Math.ceil(n / 7) : '', K = [d.slice(5), am, giao && 'giao', x.tiet1 && 't:' + x.tiet1, cn];
+  return LE.filter(r => K.includes(r[4]) && y >= (r[5] || 0));
+}
+const nghiLe = d => coLichNghi(pt(d)[0]) ? !!kyNghi(d) : leNgay(d).some(r => r[3] === 'n') || (l => !l.leap && l.m === 1 && (l.d === 2 || l.d === 3))(ngayDu(d).l);
+/* D.hs.le: danh sách id lễ được nhắc, 'tat' là không nhắc gì, chưa có là theo mặc định (nhóm n và p) */
+const leNhac = () => { const v = D.hs.le; return v === 'tat' ? [] : v ? v.split(',') : LE.filter(r => r[3] !== 'k').map(r => r[0]); };
+function mocLe(a, b, ds = leNhac()) {   // các lễ được nhắc từ ngày a tới b, kèm ngày bắt đầu kỳ nghỉ nếu kỳ nghỉ đến trước ngày lễ
+  const R = [];
+  for (let d = a; d <= b; d = cong(d, 1)) {
+    leNgay(d).forEach(r => { if (!ds.includes(r[0])) return; const k = NGHI.find(k => k[0] === d && k[1] > d && k[2] === r[0]); R.push({ d, id: r[0], ten: r[1], s: k ? 'Nghỉ tới ' + dmy(k[1]).slice(0, 5) : r[3] === 'n' ? 'Ngày nghỉ lễ' : 'Ngày lễ' }); });
+    const k = NGHI.find(k => k[0] === d && ds.includes(k[2])); if (k && !leNgay(d).some(r => r[0] === k[2])) R.push({ d, id: k[2] + '-nghi', ten: 'Bắt đầu nghỉ ' + LE.find(r => r[0] === k[2])[1], s: 'Nghỉ tới ' + dmy(k[1]).slice(0, 5) });
+  }
+  return R;
 }
 const ramMung = l => l.d === 1 ? 'Mùng một' : l.d === 15 ? 'Rằm' : '';
 
