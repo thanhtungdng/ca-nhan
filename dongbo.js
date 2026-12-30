@@ -1,7 +1,7 @@
 /* Lưu trên máy, đồng bộ với Google của người dùng, mã hóa Ngăn khóa */
 const LS={get:k=>{try{return localStorage.getItem('tk_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('tk_'+k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem('tk_'+k)}catch(e){}},js:(k,d)=>{try{return JSON.parse(LS.get(k))??d}catch(e){return d}}};
 const LO=['viec','sk','ng','kp','bc','gc','nk','tq','mc','mu','pts','cn','nsx'];
-const rongD=()=>({...Object.fromEntries(LO.map(l=>[l,[]])),hs:{ten:'',sinh:'',gioi:'Nam'},khoa:null,tv:{},noi:'hcm',vt:null,lk:'nut'});
+const rongD=()=>({...Object.fromEntries(LO.map(l=>[l,[]])),hs:{ten:'',sinh:'',gioi:'Nam'},khoa:null,tv:{},noi:'hcm',vt:null});
 let D={...rongD(),...LS.js('d',{})};
 /* B: bản đã biết của từng mục (id -> [loại, chữ, lúc sửa]). Q: chờ gửi. BAN: số bản đã nhận từ Google. */
 let B=LS.js('b',{}),Q=LS.js('q',{}),BAN=+LS.get('ban')||0,sCuoi=0;
@@ -11,7 +11,7 @@ const muc=d=>{const o={};LO.forEach(l=>d[l].forEach(r=>o[r.id]=[l,JSON.stringify
 /* Hai tab cùng máy: VER đổi mỗi lần ghi. Thấy tab kia đã ghi thì đọc lại từ máy rồi đặt các thay đổi của tab này lên trên. */
 let VER=LS.get('ver');
 function napMoi(){const v=LS.get('ver');if(v===VER)return false;const n=muc(D),doi=[];for(const i in n)if(!B[i]||B[i][1]!==n[i][1])doi.push([i,...n[i]]);for(const i in B)if(!n[i])doi.push([i,B[i][0],null]);
-const{tv,noi,vt,lk}=D;D={...rongD(),...LS.js('d',{}),tv,noi,vt,lk};B=LS.js('b',{});Q=LS.js('q',{});BAN=+LS.get('ban')||0;VER=v;doi.forEach(([i,l,j])=>dat1(i,l,j&&JSON.parse(j)));return true}
+const{tv,noi,vt}=D;D={...rongD(),...LS.js('d',{}),tv,noi,vt};B=LS.js('b',{});Q=LS.js('q',{});BAN=+LS.get('ban')||0;VER=v;doi.forEach(([i,l,j])=>dat1(i,l,j&&JSON.parse(j)));return true}
 const luc=cu=>sCuoi=Math.max(Date.now(),sCuoi+1,(cu||0)+1);
 const cat=()=>{const ok=[['d',D],['b',B],['q',Q],['ban',BAN]].map(([k,v])=>LS.set(k,JSON.stringify(v))).every(Boolean);LS.set('ver',rid());VER=LS.get('ver');if(!ok)bao('Máy hết chỗ lưu. Thay đổi vừa rồi có thể mất khi đóng app.')};
 function luu(){napMoi();const n=muc(D);
