@@ -195,3 +195,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 @media(max-width:359px){.to2{font-size:13px}.to2 .tr,.to2 .trang{width:22px;height:22px;right:11px}}
 /* Sắp tới trên điện thoại: giữ khoảng cách như khi Hôm nay, Cần trả còn nằm ở khối sau */
 @media(max-width:899.98px){.gop>.cau1+h2{margin-top:36px}.gop>.bay+h2{margin-top:28px}.doi>.gop+div>h2:first-child{margin-top:12px}}
+/* Nội dung lấy từ Notion */
+.nt-phan button,.nt-phan button:nth-child(n){grid-column:span 3;min-height:112px}@media(min-width:900px){.phan.nt-phan{grid-template-columns:repeat(4,minmax(0,1fr))}.nt-phan button:nth-child(n){grid-column:span 1}}
+.nt-moi p{margin:4px 0 6px}a.nt-a{color:inherit;text-decoration:none}.nt-a>svg,.nt-b>svg{flex:none;width:20px;height:20px;color:var(--mute)}a.op.nt-a{display:grid;align-content:center}
+.nt-b{border-width:1px 0 0;border-style:solid;background:none}.nt-l{margin-top:12px}#ntQ{margin-bottom:4px}
+.nt-sao{color:light-dark(#8a660c,#e3c676);font-size:14px;white-space:nowrap}
+.nt-thanh{height:10px;border-radius:5px;background:#ffffff33;overflow:hidden}.nt-thanh i{display:block;height:100%;background:var(--vang);border-radius:5px}.dam .nt-thanh+p{margin-top:12px;font-size:15px}
+.nt-tinh{display:flex;flex-wrap:wrap;gap:6px}.nt-tinh>span{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--mute);border-radius:9px;padding:5px 10px;font-size:15px;color:var(--mute)}.nt-tinh .on{border:1px solid transparent;background:var(--soft);color:var(--ink)}.nt-tinh svg{width:14px;height:14px;stroke-width:3;color:var(--acc)}
+.nt-kn{margin:0;padding:8px 0;border-top:1px solid var(--line)}.nt-kn .s{display:block}
+.nt-nd p{margin:0 0 10px;overflow-wrap:anywhere}.nt-nd h3{font-size:17px;margin:16px 0 6px}.nt-nd h3:first-child{margin-top:0}.nt-nd p:last-child{margin:0}.nt-g{padding-left:16px;position:relative}.nt-g::before{content:"";position:absolute;left:3px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.nt-ch{cursor:pointer}.nt-ch input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--acc)}.nt-h{margin-top:-4px}.nt-b1{margin:8px 0;padding-left:22px}.nt-b1 li{margin-bottom:8px}
+.nt-tinh+details{margin:12px 0 0}.nt-moi{margin-top:12px}label.nt-ch{margin:0;font-size:16px;font-weight:400;color:inherit}

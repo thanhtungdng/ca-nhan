@@ -28,6 +28,12 @@ Mức thuế, giảm trừ, lương cơ sở, lương tối thiểu vùng nằm 
 
 Ở Cài đặt, bấm **Nối** rồi nhập mã đang dùng để vào từng app. Góc Riêng chỉ gọi lệnh đọc có sẵn (`all` của Gia Đình; `init`, `summary` của Chi Tiêu), không phải sửa Apps Script. Mã và bản rút gọn chỉ nằm trên máy, không vào Google Sheet hay file sao lưu. Code ở `nguon.js`.
 
+## Lấy từ Notion
+
+Một chiều, chỉ đọc. Ở Cài đặt, bấm **Notion** rồi làm theo các bước để tạo kết nối chỉ có quyền Read content và dán API token. Trình duyệt gọi thẳng `api.notion.com`, không qua Apps Script. App tìm bảng và trang theo tên ghi ở đầu `notion.js`; đổi tên bên Notion thì sửa ở đó. Không ghi địa chỉ trang, nội dung hay mã Notion vào repo.
+
+Mã chỉ nằm trên máy. Bản sao phần chữ (không có ảnh, tệp) nằm trong IndexedDB và trong Google Sheet với loại `nt`, không vào file sao lưu. Trang bị xóa bên Notion thì giữ bản cuối và ghi ngày xóa.
+
 ## Ngày lễ
 
 Danh sách ngày lễ (`LE`) và kỳ nghỉ đã công bố (`NGHI`) nằm trong `vannien.js`. Mỗi năm, khi có thông báo lịch nghỉ, thêm một nhóm vào `NGHI`. Năm chưa có thì app chỉ tô đúng ngày lễ, chưa tính nghỉ bù.

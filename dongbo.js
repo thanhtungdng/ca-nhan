@@ -30,17 +30,18 @@ const DAI=45000,guiDuoc=()=>Object.values(Q).filter(k=>k.j.length<=DAI),quaDai=(
 function gopTq(k){const q=Q[k.id],g=JSON.parse(q.goc),m=JSON.parse(q.j),r=JSON.parse(k.j),x=new Set(r.ng);m.ng.forEach(d=>g.ng.includes(d)||x.add(d));g.ng.forEach(d=>m.ng.includes(d)||x.delete(d));const o={...r,...Object.fromEntries(['ten','gio','ngl'].filter(f=>m[f]!==g[f]).map(f=>[f,m[f]])),ng:[...x].sort()},j=JSON.stringify(o);
 dat1(k.id,'tq',o);if(j===k.j){B[k.id]=[k.l,k.j,k.s];delete Q[k.id]}else{const s=luc(Math.max(k.s,q.s));B[k.id]=['tq',j,s];Q[k.id]={id:k.id,l:'tq',j,s,goc:k.j}}}
 const hen=ms=>{clearTimeout(henT);henT=setTimeout(dongBo,ms)};
-async function dongBo(){if(!LS.get('key'))return false;if(dangGui){lanNua=true;return false}dangGui=true;lanNua=false;let doi=false,ok=false;const ma=LS.get('key');
+async function dongBo(){if(!LS.get('key'))return false;if(document.readyState==='loading'){hen(50);return false}   // chờ các file sau tải xong, vì phần nhận bản sao Notion nằm ở notion.js
+if(dangGui){lanNua=true;return false}dangGui=true;lanNua=false;let doi=false,ok=false;const ma=LS.get('key');
 try{for(let v=0;v<20;v++){napMoi();const xem=!v&&Object.values(Q).some(k=>k.goc),g=xem?[]:guiDuoc().slice(0,200),r=await goi({a:'dongbo',tu:BAN,ds:g.map(({goc,...k})=>k)});if(LS.get('key')!==ma)return false;if(napMoi())doi=true;   // có thói quen chờ gửi: xem bản trên Google trước rồi mới gửi
-if(r.truoc<BAN){BAN=0;for(const i in B)Q[i]??={id:i,l:B[i][0],j:B[i][1],s:B[i][2]};cat();continue}   // Sheet mới hoặc bị xóa bớt: gửi lại toàn bộ
+if(r.truoc<BAN){BAN=0;for(const i in B)Q[i]??={id:i,l:B[i][0],j:B[i][1],s:B[i][2]};ntGuiLai();cat();continue}   // Sheet mới hoặc bị xóa bớt: gửi lại toàn bộ
 g.forEach(k=>{if(Q[k.id]&&Q[k.id].s===k.s)delete Q[k.id]});
-r.ds.forEach(k=>{if(k.l==='tq'&&!k.x&&Q[k.id]&&Q[k.id].goc&&!Q[k.id].x){if(k.j!==Q[k.id].j){gopTq(k);doi=true}return}if(Q[k.id]&&Q[k.id].s>k.s&&k.id!=='khoa')return;const cu=B[k.id];if(k.x?!cu:cu&&cu[1]===k.j){if(cu)cu[2]=k.s;return}let o=null;if(!k.x)try{o=JSON.parse(k.j)}catch(e){return}
+r.ds.forEach(k=>{if(k.l==='nt')return ntNhan(k);if(k.l==='tq'&&!k.x&&Q[k.id]&&Q[k.id].goc&&!Q[k.id].x){if(k.j!==Q[k.id].j){gopTq(k);doi=true}return}if(Q[k.id]&&Q[k.id].s>k.s&&k.id!=='khoa')return;const cu=B[k.id];if(k.x?!cu:cu&&cu[1]===k.j){if(cu)cu[2]=k.s;return}let o=null;if(!k.x)try{o=JSON.parse(k.j)}catch(e){return}
 if(k.x)delete B[k.id];else B[k.id]=[k.l,k.j,k.s];dat1(k.id,k.l,o);delete Q[k.id];doi=true});
 BAN=r.ban;cat();if(!guiDuoc().length)break}
 TT.loi='';TT.luc=Date.now();LS.set('luc',TT.luc);thua=0;ok=true}
 catch(e){TT.loi=e.message;TT.sai=e.sai;if(!e.sai)hen(Math.min(15000*2**thua++,600000))}
 finally{dangGui=false}
-if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac()}}return ok}
+if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac();ntGui()}}return ok}
 
 /* Danh sách nhắc gửi sang Google Calendar: 180 ngày tới, không bao giờ có Ngăn khóa */
 function nhacDs(){const a=T(),b=cong(a,180),b30=cong(a,30),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=['ll','tq','kl'].includes(t)?p:phutNhac(r,g,p);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
