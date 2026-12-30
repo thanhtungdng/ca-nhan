@@ -74,13 +74,15 @@ const the=h=>`<div class="card">${h}</div>`,trong=h=>`<div class="card pad s">${
 
 /* ---- Màn hình ---- */
 const V={};
-V.toi=()=>{const t=T(),n=ngay(t),p=pt(t),A=ca(leMoc(t,cong(t,30)),ca(moc(t,cong(t,30)),ngoaiGd(t,cong(t,30)))),q=ca(moc('0000-01-01',cong(t,-1),0,1),ngoaiGd(addM(t,-24),cong(t,-1))),h=A.filter(o=>o.d===t),w=A.filter(o=>o.d>t&&o.d<=cong(t,7)),z=A.filter(o=>o.d>cong(t,7)),k=D.viec.filter(r=>!r.han&&!r.xong);
-return choNoi()+`<div class="doi toi"><div><button class="nayt" data-go="vn" aria-label="Mở lịch vạn niên hôm nay"><span class="so"><span>${thu(t)}</span><b>${p[2]}</b><span>Tháng ${p[1]}, ${p[0]}</span></span>${trang(n.l.d)}<span class="am"><b>${n.l.d}/${n.l.m}${n.l.leap?' nhuận':''} âm lịch</b><span>Ngày ${n.cc}</span><span>Tiết ${n.tiet}</span><span>${n.hd?'Hoàng đạo':'Hắc đạo'}</span></span></button><div class="bay">${Array.from({length:7},(_,i)=>{const d=cong(t,i),co=A.some(o=>o.d===d);return`<button data-bay="${d}" class="${i?'':'on'}${co?' has':''}" aria-label="${thu(d)} ${dmy(d)}${co?', có mốc':''}">${['CN','T2','T3','T4','T5','T6','T7'][THU.indexOf(thu(d))]}<b>${pt(d)[2]}</b></button>`}).join('')}</div>${typeof cauToi==='function'?cauToi():''}</div><div>`+
+V.toi=()=>{const t=T(),n=ngay(t),p=pt(t),A=ca(leMoc(t,cong(t,30)),ca(moc(t,cong(t,30)),ngoaiGd(t,cong(t,30)))),q=ca(moc('0000-01-01',cong(t,-1),0,1),ngoaiGd(addM(t,-24),cong(t,-1))),h=A.filter(o=>o.d===t),w=A.filter(o=>o.d>t&&o.d<=cong(t,7)),z=A.filter(o=>o.d>cong(t,7)),k=D.viec.filter(r=>!r.han&&!r.xong),
+sau=(w.length?`<h2>7 ngày tới</h2>`+the(w.map(o=>dong(o)).join('')):'')+
+(z.length?`<h2>Trong 30 ngày</h2>`+the(z.map(o=>dong(o)).join('')):'')+
+(k.length?`<h2>Chưa đặt ngày</h2>`+the(k.map(r=>dong({d:'9999-01-01',t:'viec',r,ten:r.ten,s:'Việc'},1)).join('')):''),
+cat='</div><div>'; /* máy tính: việc cần làm ngay ở cột trái, việc sắp tới ở cột phải; cột phải trống thì chia như cũ */
+return choNoi()+`<div class="doi toi"><div${sau?' class="gop"':''}><button class="nayt" data-go="vn" aria-label="Mở lịch vạn niên hôm nay"><span class="so"><span>${thu(t)}</span><b>${p[2]}</b><span>Tháng ${p[1]}, ${p[0]}</span></span>${trang(n.l.d)}<span class="am"><b>${n.l.d}/${n.l.m}${n.l.leap?' nhuận':''} âm lịch</b><span>Ngày ${n.cc}</span><span>Tiết ${n.tiet}</span><span>${n.hd?'Hoàng đạo':'Hắc đạo'}</span></span></button><div class="bay">${Array.from({length:7},(_,i)=>{const d=cong(t,i),co=A.some(o=>o.d===d);return`<button data-bay="${d}" class="${i?'':'on'}${co?' has':''}" aria-label="${thu(d)} ${dmy(d)}${co?', có mốc':''}">${['CN','T2','T3','T4','T5','T6','T7'][THU.indexOf(thu(d))]}<b>${pt(d)[2]}</b></button>`}).join('')}</div>${typeof cauToi==='function'?cauToi():''}`+(sau?'':cat)+
 (q.length?`<h2>Quá hạn${q.some(o=>o.t==='viec'||o.t==='bc')?'<button class="link" data-act="doiHet">Dời việc sang hôm nay</button>':''}</h2>`+the(q.map(o=>dong(o,1)).join('')):'')+
 `<h2>Hôm nay<button class="link" data-act="tatCa">Tất cả việc</button></h2>`+(h.length?the(h.map(o=>dong(o,1)).join('')):'<div class="card vang0"><span>Hôm nay không có gì tới hạn.</span><button class="link" data-them="viec">Thêm việc</button></div>')+
-canTra()+(w.length?`<h2>7 ngày tới</h2>`+the(w.map(o=>dong(o)).join('')):'')+
-(z.length?`<h2>Trong 30 ngày</h2>`+the(z.map(o=>dong(o)).join('')):'')+
-(k.length?`<h2>Chưa đặt ngày</h2>`+the(k.map(r=>dong({d:'9999-01-01',t:'viec',r,ten:r.ten,s:'Việc'},1)).join('')):'')+
+canTra()+(sau?cat+sau:'')+
 `</div></div><p class="hint">${[trangThai(),...ngoaiLoi().map(esc)].join('<br>')}</p>`};
 /* Mặt trăng theo ngày âm: phần sáng bên phải khi trăng lên, bên trái khi trăng về cuối tháng */
 const ca=(a,b)=>[...a,...b].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:(x.r.gio||'99')<(y.r.gio||'99')?-1:1);

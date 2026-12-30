@@ -189,3 +189,5 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .cau-nut{display:flex;flex-wrap:wrap;gap:8px}.cau-nut .btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;white-space:nowrap}.cau-nut svg{width:19px;height:19px}.cau-nut .on{color:var(--err)}
 .cau-r{align-items:flex-start;padding:14px 0}.cau-r .cau-c,.cau-r .cau-c.cau-d2{font-size:16px}.cau-r .cau-d{font-size:15px;margin-top:4px}.cau-r .s{margin-top:6px}.cau-loc{margin:12px 0}
 @media(max-width:359px){.to2{font-size:13px}.to2 .tr,.to2 .trang{width:22px;height:22px;right:11px}}
+/* Sắp tới trên điện thoại: giữ khoảng cách như khi Hôm nay, Cần trả còn nằm ở khối sau */
+@media(max-width:899.98px){.gop>.cau1+h2{margin-top:36px}.gop>.bay+h2{margin-top:28px}.doi>.gop+div>h2:first-child{margin-top:12px}}
