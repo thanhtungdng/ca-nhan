@@ -20,7 +20,9 @@ Khi code đổi: dán lại, Lưu, rồi Triển khai → Quản lý các tùy c
 
 Lộ mã thì chạy hàm `doiMaBiMat` của phần đó và nhập mã mới trên từng máy.
 
-Tỷ giá Vietcombank do GitHub Actions lấy vài lần mỗi ngày, ghi vào nhánh `ty-gia`.
+Tỷ giá Vietcombank và giá xăng Petrolimex (chép từ webgia.com) do GitHub Actions lấy vài lần mỗi ngày, ghi vào nhánh `ty-gia`.
+
+Mức thuế, giảm trừ, lương cơ sở, lương tối thiểu vùng nằm trong `LUAT` ở `xemtienich.js`, có văn bản mới thì sửa ở đó.
 
 ## Lấy từ app Gia Đình và Chi Tiêu
 
