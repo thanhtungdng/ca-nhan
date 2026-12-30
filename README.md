@@ -21,3 +21,7 @@ Khi code đổi: dán lại, Lưu, rồi Triển khai → Quản lý các tùy c
 Lộ mã thì chạy hàm `doiMaBiMat` của phần đó và nhập mã mới trên từng máy.
 
 Tỷ giá Vietcombank do GitHub Actions lấy vài lần mỗi ngày, ghi vào nhánh `ty-gia`.
+
+## Lấy từ app Gia Đình và Chi Tiêu
+
+Ở Cài đặt, bấm **Nối** rồi nhập mã đang dùng để vào từng app. Góc Riêng chỉ gọi lệnh đọc có sẵn (`all` của Gia Đình; `init`, `summary` của Chi Tiêu), không phải sửa Apps Script. Mã và bản rút gọn chỉ nằm trên máy, không vào Google Sheet hay file sao lưu. Code ở `nguon.js`.
