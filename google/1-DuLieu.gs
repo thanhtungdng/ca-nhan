@@ -1,7 +1,7 @@
 /**
  * @OnlyCurrentDoc
  */
-/* Cá Nhân, phần 1: lưu dữ liệu vào chính Google Sheet chứa đoạn code này.
+/* Góc Riêng, phần 1: lưu dữ liệu vào chính Google Sheet chứa đoạn code này.
    Phải mở từ trong file Sheet: Tiện ích mở rộng > Apps Script. Chỉ xin quyền với đúng file đó.
    Cài lần đầu: chọn hàm caiDat rồi bấm Chạy. Mã bí mật hiện ở Nhật ký thực thi, không nằm trong file này. */
 var PHIEN = 2;
@@ -21,7 +21,7 @@ function doiMaBiMat() {
 
 function maMoi() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 
-function doGet() { return ra({ ok: false, loi: 'Đây là phần máy chủ của app Cá Nhân.' }); }
+function doGet() { return ra({ ok: false, loi: 'Đây là phần máy chủ của app Góc Riêng.' }); }
 
 function doPost(e) {
   try {

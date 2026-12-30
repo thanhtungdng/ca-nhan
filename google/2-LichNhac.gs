@@ -1,4 +1,4 @@
-/* Cá Nhân, phần 2: ghi nhắc vào Google Calendar.
+/* Góc Riêng, phần 2: ghi nhắc vào Google Calendar.
    Dự án riêng, tạo ở script.google.com/create, dùng kèm file 2-appsscript.json.
    Chỉ xin một quyền: tạo lịch mới và sửa sự kiện trong lịch do chính nó tạo. Không đọc được lịch khác hay Sheet dữ liệu.
    Cài lần đầu: chọn hàm caiDat rồi bấm Chạy. Mã bí mật hiện ở Nhật ký thực thi, không nằm trong file này. */
@@ -19,7 +19,7 @@ function doiMaBiMat() {
 
 function maMoi() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 
-function doGet() { return ra({ ok: false, loi: 'Đây là phần máy chủ của app Cá Nhân.' }); }
+function doGet() { return ra({ ok: false, loi: 'Đây là phần máy chủ của app Góc Riêng.' }); }
 
 function doPost(e) {
   try {
@@ -40,12 +40,12 @@ function bangNhau(a, b) {
   return x === 0;
 }
 
-/* ---------- Nhắc qua Google Calendar: lịch riêng tên Cá Nhân, app gửi cả danh sách, ở đây chỉ sửa chỗ khác ---------- */
+/* ---------- Nhắc qua Google Calendar: lịch riêng tên Góc Riêng, app gửi cả danh sách, ở đây chỉ sửa chỗ khác ---------- */
 function lich() {
   var P = PropertiesService.getScriptProperties(), id = P.getProperty('LICH');
   if (id) try { Calendar.Calendars.get(id); return id; } catch (e) { if (!mat(e)) throw e; }
   // chưa có hoặc bạn đã xóa lịch: tạo lại, bỏ sổ cũ
-  id = Calendar.Calendars.insert({ summary: 'Cá Nhân', timeZone: MUI }).id;
+  id = Calendar.Calendars.insert({ summary: 'Góc Riêng', timeZone: MUI }).id;
   P.setProperty('LICH', id);
   Object.keys(P.getProperties()).forEach(function (k) { if (k.indexOf('n:') === 0) P.deleteProperty(k); });
   return id;
