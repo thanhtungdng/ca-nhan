@@ -53,6 +53,7 @@ D.tq.forEach(r=>{const c=nglCo('tq',r.ngl);if(r.gio)for(let d=a;d<=b30;d=cong(d,
 D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(x.tuoi?' ('+x.tuoi+' tuổi)':''),'',[0,660,4320])));
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});
 D.ng.forEach(r=>{const d=hanLL(r);if(d)them('ll',r,d,'Hỏi thăm '+r.ten,'',[0])});
+mocLe(a,b).forEach(o=>them('le',o,o.d,o.ten+(o.s.startsWith('Nghỉ tới')?' ('+o.s.toLowerCase()+')':'')));
 /* Nhắc đều (kế hoạch, thói quen) chỉ ghi trước 30 ngày và có phần riêng, để không đẩy mất sinh nhật hay hạn ở xa. Phần Google nhận tối đa 400 */
 const L=Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1),deu=n=>/^(tq|kl):/.test(n.k),Z=L.filter(deu).slice(0,180);return[...L.filter(n=>!deu(n)).slice(0,Math.min(300,400-Z.length)),...Z]}
 /* Mốc nhắc riêng của mục: '' là theo mặc định, 'tat' là không báo, còn lại là danh sách mã trong NHAC */
