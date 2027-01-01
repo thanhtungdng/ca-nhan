@@ -20,7 +20,13 @@ function cauLan() {
   LS.set('cauSo', JSON.stringify({ ...o, [m]: i }));
   const q = cauO(rieng ? D.cau[i % n] : vongCau(g, Math.floor(i / n))[i % n]); S.cauVao = q.id; return q;
 }
-const cauToi = () => { if (cauKieu() === 'an') return ''; const c = cauLan(); return `<section class="card cau1" aria-label="Câu nói"><button class="cau-b" data-cau="xem:${c.id}">${cauChu(c)}</button><div class="cau-f"><button class="cau-n" data-cau="xem:${c.id}" tabindex="-1">${esc(cauTen(c))}</button>${cauLuuNut(c)}</div></section>`; };
+/* Thẻ Núi xa: chữ câu nói trên nền trời, tác giả và nguồn trên nền núi. Câu thơ, ca dao: --k là số chữ của dòng dài nhất, để app.css thu chữ vừa một dòng. */
+const NUI = '<svg class="nui" viewBox="0 0 390 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C30 28 48 12 74 10c24-2 38 18 66 20 30 2 44-28 76-30 34-2 52 30 84 32 32 2 54-18 90-14v44H0z"/><path d="M0 47c34-4 52-18 86-16 36 2 54 18 92 16 40-2 62-24 102-20 42 4 66 18 110 10v25H0z"/><path d="M0 45c46-8 76 4 120 6 54 2 84-12 136-10 50 2 88 10 134 4v17H0z"/></svg>';
+const cauToi = () => {
+  if (cauKieu() === 'an') return '';
+  const c = cauLan(), L = c.cau.split('\n'), kieu = L.length > 1 ? ' cau-tho' : c.cau.length > 90 ? ' cau-x' : '';
+  return `<section class="cau1${kieu}"${L.length > 1 ? ` style="--k:${Math.max(...L.map(x => x.length))}"` : ''} aria-label="Câu nói"><button class="cau-b" data-cau="xem:${c.id}">${cauChu(c)}</button>${NUI}<div class="cau-f"><button class="cau-n" data-cau="xem:${c.id}" tabindex="-1"><b>${esc(cauTen(c))}</b>${c.nguon ? `<span>${esc(c.nguon)}</span>` : ''}</button>${cauLuuNut(c)}</div></section>`;
+};
 const cauDong = c => `<div class="row cau-r"><button class="op" data-cau="xem:${c.id}">${cauChu(c)}<span class="s">${esc(cauTen(c))}</span></button>${cauLuuNut(c)}</div>`;
 const cauLoc = () => { const k = bo(S.cauTim).split(/\s+/).filter(Boolean); return CAU.map(cauO).filter(c => (!S.cauCd || c.cd === S.cauCd) && (!S.cauNg || (S.cauNg === 'a') === (c.ng === 'a')) && (!k.length || (h => k.every(x => h.includes(x)))(bo([c.cau, c.dich, c.ai, c.nguon, CHU_DE[c.cd][0]].join(' '))))); };
 const cauDs = () => { const L = cauLoc(); return `<p class="hint" role="status">${L.length} câu</p>${L.length ? the(L.slice(0, S.cauDu).map(cauDong).join('')) : trong('Không có câu nào khớp.')}${L.length > S.cauDu ? '<button class="btn full" data-cau="them:0">Xem thêm</button>' : ''}`; };
