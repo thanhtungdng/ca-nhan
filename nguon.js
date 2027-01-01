@@ -21,14 +21,16 @@ for(const t in GD_COT)o[t]=(Array.isArray(d[t])?d[t]:[]).filter(GD_CAN[t]).map(r
 /* init: khoản cố định; summary: thẻ. Đây là đúng hai lệnh app Chi Tiêu tự gọi mỗi lần mở */
 async ct(url,key){const i=await ngGoi(url,{key,action:'init',args:{}}),s=await ngGoi(url,{key,action:'summary',args:{}});if(!Array.isArray(i.fixed)&&!i.year)throw Error('App Chi Tiêu trả về dữ liệu lạ.');
 return{nam:+i.year,moi:i.opened&&i.opened.n?{n:+i.opened.n,nam:+i.opened.year,luc:Date.now()}:0,
-cd:(i.fixed||[]).filter(x=>!x.old&&!x.paid&&+x.year===+i.year).map(x=>({ten:String(x.desc||''),m:+x.m,tien:+x.amount||0,truoc:+x.last||0})),
+cd:(i.fixed||[]).filter(x=>!x.old&&!x.paid&&(+x.year===+i.year||+x.year===+i.year-1&&+x.m===12)).map(x=>({ten:String(x.desc||''),y:+x.year,m:+x.m,tien:+x.amount||0,truoc:+x.last||0})),
 the:(s.cards||[]).filter(c=>!c.error&&c.due&&c.due.left>0&&NGAYV.test(c.due.iso)).map(c=>({ten:String(c.label||c.code||''),tien:+c.due.left,han:c.due.iso}))}}};
 
 const ngDang={};
 /* Nhiều nơi gọi cùng lúc thì dùng chung một lượt. Mã đổi hoặc bị ngắt giữa chừng thì bỏ kết quả về muộn */
 function ngTai(k){return ngDang[k]??=(async()=>{const ma=ngMa(k);try{if(!ma)return false;const d=await NGDOC[k](await ngUrl(k),ma);if(ngMa(k)!==ma)return false;ngGhi(k,d);return true}
 catch(e){if(ngMa(k)===ma)ngTT[k]={loi:e.message,sai:e.sai};return false}finally{delete ngDang[k];veLai()}})()}
-function ngGhi(k,d){const cu=ngD(k);if(k==='ct'&&!d.moi&&cu&&cu.d.moi&&cu.d.nam===d.nam)d.moi=cu.d.moi;if(!LS.set('ngD_'+k,JSON.stringify({luc:Date.now(),d})))throw Error('Máy hết chỗ lưu.');ngTT[k]={}}
+/* Sang năm mới Chi Tiêu không còn nói khoản tháng 12 đã trả hay chưa, nên giữ lại khoản chưa trả thấy ở lần đọc trước, tới hết tháng 1 hoặc khi người dùng bấm bỏ */
+const ctTon=(c,d)=>!c||d.nam-c.nam>1||d.nam<c.nam?[]:(d.nam===c.nam?c.ton||[]:[...c.cd.filter(x=>x.m===12&&(x.y||c.nam)===c.nam)]).map(x=>({...x,y:d.nam-1})).filter(x=>!d.cd.some(z=>z.y===x.y&&z.m===12&&z.ten===x.ten));
+function ngGhi(k,d){const cu=ngD(k);if(k==='ct')d.ton=ctTon(cu&&cu.d,d);if(k==='ct'&&!d.moi&&cu&&cu.d.moi&&cu.d.nam===d.nam)d.moi=cu.d.moi;if(!LS.set('ngD_'+k,JSON.stringify({luc:Date.now(),d})))throw Error('Máy hết chỗ lưu.');ngTT[k]={}}
 /* Mở app, quay lại app: đọc lại nếu bản đang có đã quá 15 phút. Sai mã thì thôi tự gọi, chờ người dùng nhập lại */
 const ngTuDong=()=>{if(document.visibilityState==='visible')for(const k in NGUON)if(ngMa(k)&&!ngTT[k].sai&&Date.now()-((ngD(k)||{}).luc||0)>9e5)ngTai(k)};
 
@@ -59,7 +61,7 @@ return R.sort((x,y)=>x.d+(x.r.gio||'99')<y.d+(y.r.gio||'99')?-1:1)}
 /* ---- Khoản cần trả của Chi Tiêu: thẻ có ngày hạn đứng trước, rồi khoản cố định từ đầu năm tới tháng này ---- */
 function ngoaiCt(){const X=ngD('ct');if(!X)return[];const[y,m]=pt(T()),d=X.d;
 return[...d.the.map(x=>({ten:x.ten,tien:x.tien,han:x.han,s:'Chi Tiêu · Thẻ'})).sort((p,q)=>p.han<q.han?-1:1),
-...(d.nam===y?d.cd:[]).filter(x=>x.m<=m).sort((p,q)=>p.m-q.m).map(x=>({ten:x.ten,tien:x.tien,han:'',s:['Chi Tiêu','Tháng '+x.m,x.tien?'':'Chưa nhập số'+(x.truoc?', tháng trước '+nf(x.truoc)+' đ':'')].filter(Boolean).join(' · ')}))]}
+...[...d.cd.map(x=>({...x,y:x.y||d.nam})),...(d.ton||[]).map(x=>({...x,ton:1}))].filter(x=>x.y===y&&x.m<=m||x.y===y-1&&x.m===12&&m===1).sort((p,q)=>p.y*12+p.m-q.y*12-q.m).map(x=>({ten:x.ten,tien:x.tien,han:'',bo:x.ton?x.ten:'',s:['Chi Tiêu','Tháng '+x.m+(x.y===y?'':'/'+x.y),x.ton?'cuối năm chưa thấy trả':'',x.tien?'':'Chưa nhập số'+(x.truoc?', tháng trước '+nf(x.truoc)+' đ':'')].filter(Boolean).join(' · ')}))]}
 const ngoaiLoi=()=>Object.keys(NGUON).filter(k=>ngMa(k)&&ngTT[k].loi).map(k=>NGUON[k].ten+': '+ngTT[k].loi+(ngD(k)?' Đang hiện số lúc '+gioPhut(ngD(k).luc)+'.':''));
 
 /* ---- Mục trong Cài đặt ---- */
@@ -73,6 +75,7 @@ hop('Nối '+NGUON[k].ten,`<form id="ngF" data-k="${k}"><p class="s">${NGUON[k].
 async function ngLuu(f){const k=f.dataset.k,go=$('ngK').value.trim(),ma=k==='ct'?go.toLowerCase():go,b=f.querySelector('button');if(!ma)return $('er').textContent='Chưa nhập mã.';if(b.disabled)return;b.disabled=true;b.textContent='Đang kiểm tra…';$('er').textContent='';
 try{const d=await NGDOC[k](await ngUrl(k),ma);LS.del('ngD_'+k);if(!LS.set('ngMa_'+k,ma))throw Error('Máy hết chỗ lưu.');try{ngGhi(k,d)}catch(e){LS.del('ngMa_'+k);throw e}veLai();if(f.isConnected)HD.cd();bao('Đã nối '+NGUON[k].ten+'.')}
 catch(e){if(f.isConnected){$('er').textContent=e.message;b.disabled=false;b.textContent='Nối'}else bao('Chưa nối được '+NGUON[k].ten+'. '+e.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ctbo]');if(!b)return;const x=ngD('ct');x.d.ton=(x.d.ton||[]).filter(o=>o.ten!==b.dataset.ctbo);LS.set('ngD_ct',JSON.stringify(x));ve(1);bao('Đã bỏ khỏi Cần trả. Bên Chi Tiêu không đổi.')});
 const HDN={};for(const k in NGUON){HDN['ngNoi_'+k]=()=>ngNoi(k);
 HDN['ngDoc_'+k]=()=>{bao('Đang đọc '+NGUON[k].ten+'…');ngTai(k).then(o=>{bao(o?'Đã đọc '+NGUON[k].ten+'.':ngTT[k].loi||'Chưa đọc được.');if(S.tab==='cd')veLai()})};
 HDN['ngXem_'+k]=()=>hop(NGUON[k].ten,`<p>${esc(ngTom(k))}</p><p class="s">${NGUON[k].lay} Chỉ đọc, không sửa gì bên app ${NGUON[k].ten}.</p><button class="btn full" data-act="ngNoi_${k}">Nhập mã khác</button><button class="btn del full" data-act="ngNgat_${k}">Ngắt ${NGUON[k].ten}</button><p class="hint">Ngắt thì thông tin của app này không hiện ở đây nữa. App ${NGUON[k].ten} không bị ảnh hưởng.</p>`);

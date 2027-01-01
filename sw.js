@@ -1,8 +1,8 @@
 // Giữ giao diện trên máy để mất mạng vẫn mở được app. Số liệu không đi qua đây.
 // Các file trong FILES luôn đi thành một bộ, không ghép file mới với file cũ:
 // - BO: bộ đang dùng. CHO: bộ mới tải xong trong lúc app đang mở, dùng ở lần mở sau.
-// - Mở app: tải cả bộ, quá 4 giây hoặc lỗi thì dùng bộ đã có rồi tải tiếp ngầm.
-var BO = 'ca-nhan-bo', CHO = 'ca-nhan-bo-cho', PHU = 'ca-nhan-phu', WAIT = 4000;
+// - Mở app: dùng ngay bộ đang có (hoặc bộ chờ nếu đã tải xong), rồi tải ngầm bộ mới và báo. Chỉ chờ mạng khi máy chưa có bộ nào.
+var BO = 'ca-nhan-bo', CHO = 'ca-nhan-bo-cho', PHU = 'ca-nhan-phu';
 var FILES = ['./', 'lich.js', 'dongbo.js', 'ngaysinh.js', 'loigiai.js', 'xemngaysinh.js', 'nguon.js', 'bieutuong.js', 'vannien.js', 'danhngon.js', 'danhngon2.js', 'app.js', 'xemvannien.js', 'xemdanhngon.js', 'xemtienich.js', 'notion.js', 'xemnotion.js', 'app.css', 'manifest.webmanifest', 'apple-touch-icon.png'];
 var LINK = FILES.map(function (u) { return new URL(u, self.registration.scope).href; });
 
@@ -38,17 +38,11 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('message', function (e) { if (e.data === 'kiem') e.waitUntil(taiBo().then(baoMoi).catch(function () {})); });
 
 function moApp(e) {
-  var xong = false, tai = taiBo();
   var trong = function () { return caches.open(BO).then(function (c) { return c.match(LINK[0]); }); };
-  var moi = tai.then(function (bo) { if (xong) return; xong = true; return ghiBo(BO, bo).then(function () { return caches.delete(CHO); }).then(function () { return bo[0].clone(); }); });
-  var cu = function () { return trong().then(function (co) {
-    if (!co) return moi;   // máy chưa có bộ nào: đành chờ mạng
-    if (xong) return moi; xong = true; return lenBo().then(trong);
-  }); };
-  var cham = new Promise(function (ok) { setTimeout(ok, WAIT); }).then(cu);
-  var dap = Promise.race([moi.catch(cu), cham]);
-  // mạng chậm: bộ mới về sau thì cất lại và báo, chờ thêm chút để trang kịp nghe
-  e.waitUntil(Promise.all([tai, dap]).then(function (x) { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return baoMoi(x[0]); }); }).catch(function () {}));
+  var co = lenBo().catch(function () {}).then(trong), tai = null;
+  var dap = co.then(function (x) { return x || (tai = taiBo()).then(function (bo) { return ghiBo(BO, bo).then(function () { return bo[0].clone(); }); }); });
+  // chờ thêm chút để trang kịp nghe lời báo có bản mới
+  e.waitUntil(dap.then(function () { if (tai) return; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return taiBo(); }).then(baoMoi); }).catch(function () {}));
   return dap;
 }
 self.addEventListener('fetch', function (e) {
