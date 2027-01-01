@@ -47,9 +47,9 @@ if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{
 function nhacDs(){const a=T(),b=cong(a,180),b30=cong(a,30),R={},them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=['ll','tq','kl'].includes(t)?p:phutNhac(r,g,p);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
 D.viec.forEach(r=>{if(r.han&&!r.xong)kyViec(r,a,b,60).forEach(d=>them('viec',r,d,r.ten,r.gio,r.gio?[0]:0))});
 D.sk.forEach(r=>{const[h,m]=(r.gio||'0:0').split(':').map(Number);cacKy(r.ngay,r.lap,a,b,60).forEach(d=>them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0))});
-D.bc.forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han&&!r.xong)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''),r.gio)});
-D.kp.forEach(r=>{if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten,r.gio);
-const c=nglCo('kp',r.ngl);for(let d=a;c.length&&d<=b30&&(!r.den||d<r.den||d===r.den&&!nhacCo('kp',r.nhac,r.gio).includes('0'));d=cong(d,1))if(c.includes(mod(dn(d)+4,7)))them('kl',r,d,r.ten,r.gio,[0])});
+bcCon().forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''),r.gio)});
+D.kp.forEach(r=>{if(r.xong)return;if(r.den)them('kp',r,r.den,'Ngày đích: '+r.ten,r.gio);
+const c=kpHetBuoc(r)?[]:nglCo('kp',r.ngl);for(let d=a;c.length&&d<=b30&&(!r.den||d<r.den||d===r.den&&!nhacCo('kp',r.nhac,r.gio).includes('0'));d=cong(d,1))if(c.includes(mod(dn(d)+4,7)))them('kl',r,d,r.ten,r.gio,[0])});
 D.tq.forEach(r=>{const c=nglCo('tq',r.ngl);if(r.gio)for(let d=a;d<=b30;d=cong(d,1))if(c.includes(mod(dn(d)+4,7))&&!r.ng.includes(d))them('tq',r,d,r.ten,r.gio,[0])});
 D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(x.tuoi?' ('+x.tuoi+' tuổi)':''),'',[0,660,4320])));
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});

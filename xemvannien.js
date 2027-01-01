@@ -89,7 +89,7 @@ function vlDsLe() {
 }
 function vlDatLe(ds) { const x = LE.map(r => r[0]).filter(i => ds.includes(i)); D.hs = { ...D.hs, le: x.join(',') || 'tat' }; luu(); }
 const VLA = {
-  le(d) { Object.assign(S, { tab: 'ich', ich: 'vn', st: '', vn: vlKep(d), vlM: 'ngay', vlG: -1 }); ve(); },
+  le(d) { if ($('dlg').open) $('dlg').close(); Object.assign(S, { tab: 'ich', ich: 'vn', st: '', vn: vlKep(d), vlM: 'ngay', vlG: -1 }); ve(); },
   nhacle(i) { const c = leNhac(), b = c.includes(i), ten = LE.find(r => r[0] === i)[1]; vlDatLe(b ? c.filter(x => x !== i) : [...c, i]); ve(1); bao(b ? 'Đã tắt nhắc ' + ten + '.' : 'Sẽ nhắc ' + ten + ' hằng năm.'); },
   dsle: vlDsLe, nhom(g) { const L = LE.filter(r => r[3] === g).map(r => r[0]), c = leNhac(), het = L.every(i => c.includes(i)); vlDatLe(het ? c.filter(i => !L.includes(i)) : [...c, ...L]); const t = $('dlg').scrollTop; vlDsLe(); $('dlg').scrollTop = t; ve(1); },
   m(x) { S.vlM = x; if (x === 'chon') S.vlDu = 8; ve(); },
