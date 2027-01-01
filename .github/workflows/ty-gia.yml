@@ -14,13 +14,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/ty-gia.py > ty-gia.json && cat ty-gia.json
+      - name: Lấy bản đang có. Không lấy được thì dừng cả lượt, để lịch sử giá không bị ghi đè bằng bản trống
+        run: |
+          lay() { git fetch -q --depth=1 origin ty-gia; }
+          if lay || { sleep 15; lay; } || { sleep 45; lay; }; then
+            git show FETCH_HEAD:xang.json > cu.json || rm -f cu.json
+            git show FETCH_HEAD:vang.json > cuv.json || rm -f cuv.json
+          else
+            m=0; git ls-remote --exit-code origin ty-gia > /dev/null || m=$?
+            [ "$m" = 2 ] || { echo '::error::Không tải được bản đang có, dừng lượt này'; exit 1; }   # 2: chưa từng có nhánh
+          fi
       - name: Lấy giá xăng, hỏng thì giữ bản trước để không ảnh hưởng tỷ giá
         run: |
-          curl -sf https://raw.githubusercontent.com/${{ github.repository }}/ty-gia/xang.json -o cu.json || true
           python3 .github/gia-xang.py cu.json > xang.json || { echo '::warning::Không lấy được giá xăng, giữ bản trước'; cp cu.json xang.json || rm -f xang.json; }
       - name: Lấy giá vàng, hỏng thì giữ bản trước
         run: |
-          curl -sf https://raw.githubusercontent.com/${{ github.repository }}/ty-gia/vang.json -o cuv.json || true
           python3 .github/gia-vang.py cuv.json > vang.json || { echo '::warning::Không lấy được giá vàng, giữ bản trước'; cp cuv.json vang.json || rm -f vang.json; }
       - name: Ghi vào nhánh ty-gia, luôn chỉ có một commit
         run: |
