@@ -1,4 +1,4 @@
-/* Năm tiện ích: Lương và thuế, Đếm ngày, Giá xăng, Giá vàng, và phần không khí, tia UV trong Thời tiết */
+/* Các tiện ích: Lương và thuế, Đếm ngày, Lãi kép, Giá xăng, Giá vàng, và phần không khí, tia UV trong Thời tiết */
 
 /* ---- Lương và thuế thu nhập cá nhân ----
    Thuế: Luật 109/2025/QH15 (biểu 5 bậc), Nghị quyết 110/2025/UBTVQH15 (giảm trừ), từ kỳ tính thuế 2026.
@@ -64,6 +64,34 @@ U.dem = () => {
     '<button class="btn main full" data-them="dem">Thêm mốc</button><p class="hint">Ở đây chỉ đếm, không báo ra điện thoại. Muốn được nhắc thì thêm Sự kiện.</p>';
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-demluu]')) { const d = C.demc.t(lay('demc')); if (d) form('dem', { ten: '', ngay: d, lap: 'Không' }, 1); } });
+
+/* ---- Lãi kép ----
+   Lãi năm r, nhập gốc m lần mỗi năm, quy ra lãi tháng tương đương để tiền góp giữa kỳ cũng được tính. Góp vào đầu mỗi tháng. */
+const laiThang = (r, m) => Math.pow(1 + r / 100 / m, m / 12) - 1;
+function laiKep(P, gop, r, m, n) {   // n tháng, trả về số dư từng tháng
+  const i = laiThang(r, m), L = []; let s = P;
+  for (let t = 1; t <= n; t++) { s = (s + gop) * (1 + i); L.push({ t, von: P + gop * t, co: s }); } return L;
+}
+const laiDonT = (P, gop, r, n) => r / 1200 * (P * n + gop * n * (n + 1) / 2);   // cùng số tiền, lãi không nhập gốc
+const namThang = n => { const y = Math.floor(n / 12), t = n % 12; return [y ? y + ' năm' : '', t ? t + ' tháng' : ''].filter(Boolean).join(' '); };
+C.kep = {
+  f: () => [{ i: 'P', t: 'Số tiền ban đầu', l: 'tien', d: '100000000' }, { i: 'gop', t: 'Góp thêm mỗi tháng', l: 'tien', d: '5000000' }, { i: 'r', t: 'Lãi mỗi năm', l: 'so', d: '7', dv: '%', nua: 1 }, { i: 'nam', t: 'Để trong', l: 'so', d: '10', dv: 'năm', nua: 1 },
+    { i: 'm', t: 'Lãi nhập gốc mỗi', l: 'seg', d: '1', op: [['12', 'Tháng'], ['4', 'Quý'], ['1', 'Năm']] }, { i: 'lp', t: 'Lạm phát mỗi năm', l: 'so', d: '3', dv: '%' }],
+  t: v => { const P = so(v.P), g = so(v.gop), r = so(v.r, 1), n = Math.round(so(v.nam, 1) * 12), lp = so(v.lp, 1), m = +v.m;
+    return P < 0 || g < 0 || !(P + g > 0) || r < 0 || r > 100 || n < 1 || n > 600 || lp < 0 || lp > 100 ? null : { P, g, r, n, lp, m, L: laiKep(P, g, r, m, n) }; },   // trên 1 triệu tỷ thì báo ở k
+  k: v => { const q = C.kep.t(v); if (!q) return kqTo('Chưa tính được', '–', 'Nhập số tiền ban đầu hoặc tiền góp, lãi và lạm phát từ 0 tới 100%, thời gian tới 50 năm.');
+    const c = q.L[q.n - 1], lai = c.co - c.von; if (c.co > 1e15) return kqTo('Số quá lớn', '–', 'Kết quả vượt 1 triệu tỷ đồng. Hãy giảm số tiền, mức lãi hoặc số năm.');
+    return kqTo('Sau ' + namThang(q.n) + ' có', gon(c.co), q.lp ? 'Mua được như ' + gon(c.co / Math.pow(1 + q.lp / 100, q.n / 12)) + ' hôm nay' : '', [['Tiền bỏ vào', gon(c.von)], ['Tiền lãi', gon(lai)], ['Riêng lãi sinh lãi', gon(Math.max(0, lai - laiDonT(q.P, q.g, q.r, q.n)))]]); },
+  duoi: v => { const q = C.kep.t(v); if (!q || q.L[q.n - 1].co > 1e15) return ''; const { P, g, r, m, n, L } = q, co = L[n - 1].co, it = n <= 24;
+    const N = L.filter(x => it || x.t % 12 === 0 || x.t === n), ten = x => it ? 'Tháng ' + x.t : x.t % 12 ? namThang(x.t) : 'Năm ' + x.t / 12;
+    const cuoi = (a, b, c) => laiKep(P, a, b, m, c)[c - 1].co, doi = r > 0 ? Math.ceil(Math.log(2) / Math.log(1 + laiThang(r, m)) - 1e-9) : 0;
+    const thu = [...(n + 60 <= 600 ? [['Để thêm 5 năm', cuoi(g, r, n + 60)]] : []), ['Lãi thêm 1% mỗi năm', cuoi(g, r + 1, n)], ['Góp thêm 1 triệu mỗi tháng', cuoi(g + 1e6, r, n)]];
+    return (N.length > 1 ? `<h2>Tiền lớn dần</h2><div class="card pad">${chu('Tiền bỏ vào', 'Tiền lãi')}${cot(N.map(x => ({ t: ten(x), a: x.von, b: x.co - x.von })), 'Tiền bỏ vào và tiền lãi cộng dồn')}</div>` : '')
+      + '<h2>Nếu đổi một chút</h2>' + the(thu.map(([t, x]) => `<div class="row"><span class="op"><span class="t">${t}</span><span class="s">Có ${gon(x)}</span></span><strong>+${gon(x - co)}</strong></div>`).join(''))
+      + (doi ? `<p class="hint">Với mức lãi này, một khoản để yên sẽ gấp đôi sau khoảng ${namThang(doi)}.</p>` : '')
+      + `<details><summary>${it ? 'Từng tháng' : 'Từng năm'}</summary>${bang([it ? 'Tháng' : 'Năm', 'Bỏ vào', 'Lãi', 'Tổng'], N.map(x => [it ? x.t : nf(x.t / 12, 1), ...[x.von, x.co - x.von, x.co].map(y => nf(y / 1e6, 1))]))}<p class="hint">Đơn vị: triệu đồng, cộng dồn từ đầu.</p></details>`
+      + '<p class="hint">Mức lãi và lạm phát là số bạn giả định, giữ nguyên suốt thời gian. Đầu tư thật có năm lên năm xuống. Tiền góp vào đầu mỗi tháng, chưa trừ thuế và phí. Muốn biết cần góp bao nhiêu để đạt một số tiền thì app Tài Sản đã có.</p>'; }
+};
 
 /* ---- Giá xăng: GitHub Actions chép bảng Petrolimex từ webgia.com vào nhánh ty-gia ----
    ds: [tên, vùng 1, vùng 2, vùng 1 lần trước, vùng 2 lần trước], doi: ngày thấy giá đổi. Số dưới đây chỉ dùng khi chưa lấy được số mới */
