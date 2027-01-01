@@ -7,7 +7,7 @@ let D={...rongD(),...LS.js('d',{})};
 let B=LS.js('b',{}),Q=LS.js('q',{}),BAN=+LS.get('ban')||0,sCuoi=0;
 /* Bản app cũ nhận mục nsx, cau từ máy khác thì chỉ giữ ở B: đưa lại vào D, nếu không lần lưu sau sẽ hiểu nhầm là đã xóa */
 for(const i in B)if(['nsx','cau','dem'].includes(B[i][0])&&!D[B[i][0]].some(r=>r.id===i))try{D[B[i][0]].push(JSON.parse(B[i][1]))}catch(e){}
-const muc=d=>{const o={};LO.forEach(l=>d[l].forEach(r=>o[r.id]=[l,JSON.stringify(r)]));if(d.hs.ten||d.hs.sinh||d.hs.le)o.hs=['x',JSON.stringify(d.hs)];if(d.khoa)o.khoa=['x',JSON.stringify(d.khoa)];return o};
+const muc=d=>{const o={};LO.forEach(l=>d[l].forEach(r=>o[r.id]=[l,JSON.stringify(r)]));if(d.hs.ten||d.hs.sinh||d.hs.le||d.hs.tom)o.hs=['x',JSON.stringify(d.hs)];if(d.khoa)o.khoa=['x',JSON.stringify(d.khoa)];return o};
 /* Hai tab cùng máy: VER đổi mỗi lần ghi. Thấy tab kia đã ghi thì đọc lại từ máy rồi đặt các thay đổi của tab này lên trên. */
 let VER=LS.get('ver');
 function napMoi(){const v=LS.get('ver');if(v===VER)return false;const n=muc(D),doi=[];for(const i in n)if(!B[i]||B[i][1]!==n[i][1])doi.push([i,...n[i]]);for(const i in B)if(!n[i])doi.push([i,B[i][0],null]);
@@ -44,7 +44,8 @@ finally{dangGui=false}
 if(doi){boHoanTac();await moLaiNgan()}veLai(doi);if(ok){if(lanNua)hen(300);else{guiLich();donRac();ntGui()}}return ok}
 
 /* Danh sách nhắc gửi sang Google Calendar: 180 ngày tới, không bao giờ có Ngăn khóa */
-function nhacDs(){const a=T(),b=cong(a,180),b30=cong(a,30),R={},DEU=new Set(),them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=['ll','tq','kl'].includes(t)?p:phutNhac(r,g,p);if(['tq','kl'].includes(t)||r.lap==='Hằng ngày')DEU.add(t+':'+r.id+':'+d);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
+/* GOM: việc hôm đó và việc quá hạn vào một lời nhắc 7:00, ghi trước 7 ngày. Việc đã gom thì bỏ lần báo riêng lúc 7:00 */
+function nhacDs(){const a=T(),b=cong(a,180),b30=cong(a,30),gom=D.hs.tom!=='tat',b7=cong(a,7),R={},DEU=new Set(),them=(t,r,d,ten,g,p)=>{g=g||'07:00';if(d<a||d>b||new Date(d+'T'+g+':00+07:00')<=Date.now())return;const [h,m]=g.split(':').map(Number);p=['ll','tq','kl','tom'].includes(t)?p:phutNhac(r,g,p);if(gom&&!p&&!r.nhac&&g==='07:00'&&!r.gio&&d<b7&&['viec','bc','mu','kp'].includes(t))p=[660];if(['tq','kl'].includes(t)||r.lap==='Hằng ngày')DEU.add(t+':'+r.id+':'+d);R[t+':'+r.id+':'+d]={k:t+':'+r.id+':'+d,d,g,ten,p:p||[0,h*60+m+240]}};   // h*60+m+240: 20 giờ tối hôm trước
 D.viec.forEach(r=>{if(r.han&&!r.xong)kyViec(r,a,r.lap==='Hằng ngày'?b30:b,60).forEach(d=>them('viec',r,d,r.ten,r.gio,r.gio?[0]:0))});
 D.sk.forEach(r=>{const[h,m]=(r.gio||'0:0').split(':').map(Number);cacKy(r.ngay,r.lap,a,r.lap==='Hằng ngày'?b30:b,60).forEach(d=>them('sk',r,d,r.ten,r.gio,r.gio?[30,h*60+m+240]:0))});
 bcCon().forEach(r=>{const k=D.kp.find(k=>k.id===r.kp);if(r.han)them('bc',r,r.han,r.ten+(k?' ('+k.ten+')':''),r.gio)});
@@ -55,6 +56,8 @@ D.ng.forEach(r=>snTrong(r,a,b).forEach(x=>them('ng',r,x.d,'Sinh nhật '+r.ten+(
 D.mu.forEach(r=>{if(r.tra&&!r.xong)them('mu',r,r.tra,(r.kieu==='Cho mượn'?r.ai+' trả ':'Trả '+r.ai+': ')+r.ten)});
 D.ng.forEach(r=>{const d=hanLL(r);if(d)them('ll',r,d,'Hỏi thăm '+r.ten,'',[0])});
 mocLe(a,b).forEach(o=>them('le',o,o.d,o.ten+(o.s.startsWith('Nghỉ tới')?' ('+o.s.toLowerCase()+')':'')));
+if(gom){const V=[...D.viec,...bcCon(),...D.kp,...D.mu.map(r=>({...r,han:r.tra}))].map(r=>({r,h:r.han||r.den})).filter(o=>o.h&&!o.r.xong&&!(o.r.lap==='Hằng ngày'&&o.r.gio)),ke=L=>L.slice(0,3).map(o=>o.r.ten.slice(0,40)).join(', ')+(L.length>3?' và '+(L.length-3)+' mục khác':'');
+for(let d=a;d<b7;d=cong(d,1)){const H=V.filter(o=>o.h===d||d>o.h&&KY[o.r.lap]&&kyViec(o.r,d,d).length),Q0=V.filter(o=>o.h<d&&!H.includes(o));if(H.length||Q0.length)them('tom',{id:'gom'},d,[H.length?'Hôm nay '+H.length+' việc: '+ke(H):'',Q0.length?'Quá hạn '+Q0.length+': '+ke(Q0):''].filter(Boolean).join('. '),'07:00',[0])}}
 /* Nhắc lặp dày (thói quen, kế hoạch, việc và sự kiện hằng ngày) chỉ ghi trước 30 ngày và có phần riêng, để không đẩy mất sinh nhật hay hạn ở xa. Phần Google nhận tối đa 400 */
 const L=Object.values(R).sort((x,y)=>x.d+x.g<y.d+y.g?-1:1),deu=n=>DEU.has(n.k),X=L.filter(n=>!deu(n)).slice(0,300);return[...X,...L.filter(deu).slice(0,Math.min(180,400-X.length))]}
 /* Mốc nhắc riêng của mục: '' là theo mặc định, 'tat' là không báo, còn lại là danh sách mã trong NHAC */
