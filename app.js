@@ -84,8 +84,9 @@ sau=(w.length?`<h2>7 ngày tới</h2>`+the(w.map(o=>dong(o)).join('')):'')+
 (z.length?`<h2>Trong 30 ngày</h2>`+the(z.map(o=>dong(o)).join('')):'')+
 (k.length?`<h2>Chưa đặt ngày</h2>`+the(k.map(r=>dong({d:'9999-01-01',t:'viec',r,ten:r.ten,s:'Việc'},1)).join('')):''),
 cat='</div><div>'; /* máy tính: việc cần làm ngay ở cột trái, việc sắp tới ở cột phải; cột phải trống thì chia như cũ */
-return choNoi()+`<div class="doi toi"><div${sau?' class="gop"':''}><button class="nayt" data-go="vn" aria-label="Mở lịch vạn niên hôm nay"><span class="so"><span>${thu(t)}</span><b>${p[2]}</b><span>Tháng ${p[1]}, ${p[0]}</span></span>${trang(n.l.d)}<span class="am"><b>${n.l.d}/${n.l.m}${n.l.leap?' nhuận':''} âm lịch</b><span>Ngày ${n.cc}</span><span>Tiết ${n.tiet}</span><span>${n.hd?'Hoàng đạo':'Hắc đạo'}</span></span></button><div class="bay">${Array.from({length:7},(_,i)=>{const d=cong(t,i),co=A.some(o=>o.d===d);return`<button data-bay="${d}" class="${i?'':'on'}${co?' has':''}" aria-label="${thu(d)} ${dmy(d)}${co?', có mốc':''}">${['CN','T2','T3','T4','T5','T6','T7'][THU.indexOf(thu(d))]}<b>${pt(d)[2]}</b></button>`}).join('')}</div>${typeof cauToi==='function'?cauToi():''}`+(sau?'':cat)+
-(q.length?`<h2>Quá hạn${q.some(o=>o.t==='viec'||o.t==='bc')?'<button class="link" data-act="doiHet">Dời việc sang hôm nay</button>':''}</h2>`+the(q.map(o=>dong(o,1)).join('')):'')+
+const qh=S.qhHet?q:q.slice(0,3);
+return choNoi()+`<div class="doi toi"><div${sau?' class="gop"':''}><button class="nayt" data-go="vn" aria-label="Mở lịch vạn niên hôm nay"><b class="so">${p[2]}</b><span class="am"><b>${thu(t)}, tháng ${p[1]}/${p[0]}</b><span>${n.l.d}/${n.l.m}${n.l.leap?' nhuận':''} âm, ${n.cc}, ${n.hd?'hoàng đạo':'hắc đạo'}</span></span>${trang(n.l.d)}</button><div class="bay">${Array.from({length:7},(_,i)=>{const d=cong(t,i),co=A.some(o=>o.d===d);return`<button data-bay="${d}" class="${i?'':'on'}${co?' has':''}" aria-label="${thu(d)} ${dmy(d)}${co?', có mốc':''}">${['CN','T2','T3','T4','T5','T6','T7'][THU.indexOf(thu(d))]}<b>${pt(d)[2]}</b></button>`}).join('')}</div>${typeof cauToi==='function'?cauToi():''}`+(sau?'':cat)+
+(q.length?`<h2>Quá hạn${q.some(o=>o.t==='viec'||o.t==='bc')?'<button class="link" data-act="doiHet">Dời việc sang hôm nay</button>':''}</h2>`+the(qh.map(o=>dong(o,1)).join('')+(q.length>3?`<button class="link qh" data-act="qhHet" aria-expanded="${!!S.qhHet}">${S.qhHet?'Thu gọn':'Xem thêm '+(q.length-3)+' mục quá hạn'}</button>`:'')):'')+
 `<h2>Hôm nay<button class="link" data-act="tatCa">Tất cả việc</button></h2>`+(h.length?the(h.map(o=>dong(o,1)).join('')):'<div class="card vang0"><span>Hôm nay không có gì tới hạn.</span><button class="link" data-them="viec">Thêm việc</button></div>')+
 canTra()+(sau?cat+sau:'')+
 `</div></div><p class="hint">${[trangThai(),...ngoaiLoi().map(esc)].join('<br>')}</p>`};
@@ -309,7 +310,7 @@ $('kq').innerHTML=(ng?`<h2>${thu(ng)}, ${dmy(ng)}</h2>${A.length?the(A.map(o=>do
 /* Mốc Gia Đình trong một năm tới, mỗi mục lấy lần gần nhất. Tính một lần lúc mở ô tìm */
 let timNgoai=[];const napTim=()=>{const co=new Set();S.timDu=40;timNgoai=ngoaiGd(T(),cong(T(),370)).filter(o=>!co.has(o.r.id)&&co.add(o.r.id))};
 const HD={...HDN,
-taiLai(){location.reload()},
+taiLai(){location.reload()},qhHet(){S.qhHet=!S.qhHet;ve(1)},
 tatCa(){S.tab='viec';S.loc='con';ve()},
 lui(){if(S.tab==='cd'&&cu.truoc)return history.back();if(S.tab==='lich'||S.tab==='viec'||S.tab==='cd')S.tab='toi';S.ich='';S.st='';if(cu.truoc===maMan(S))return history.back();cu={tab:S.tab,ich:S.ich,st:S.st,truoc:cu.truoc};history.replaceState(cu,'');ve()},lich(){S.tab='lich';S.cal='';S.sel=T();ve()},dong(){dongForm()},boDi(){$('dlg').close()},ghiTiep(){$('hoi').remove();$('f_'+F[sua.t][1][0][0]).focus()},moLai(){const{t,id}=sua;$('dlg').close();danhDau(t,id)},hoan(){$('bao').hidden=true;lui&&lui()},
 tim(){hop('Tìm mọi thứ','<input id="q" type="search" placeholder="Tên, ghi chú, người…" aria-label="Tìm mọi thứ" autocomplete="off"><div id="kq" style="margin-top:12px"></div>');napTim();timKq();$('q').focus()},
