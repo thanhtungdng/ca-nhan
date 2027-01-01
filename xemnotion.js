@@ -74,11 +74,7 @@ async function ntNop(f) {
 const ntDongCd = () => `<div class="mh2"><button class="mh" data-nt="cd">${oI('n_not')}<span class="mt"><b>Notion</b><span class="s">${esc(ntTom())}</span></span>${ic('right')}</button></div>`;
 const ntCdCu = V.cd; V.cd = () => ntCdCu().replace('<h2>Lấy từ app khác</h2><div class="card mhs">', m => m + ntDongCd());
 
-/* ---- Khối trong Sổ tay, và tìm chung ---- */
-const ntSoCu = V.so;
-V.so = () => { const h = ntSoCu(); if (S.st) return h;
-  const k = `<h2>Từ Notion<button class="link" data-nt="cd">${ntCo() ? 'Cài đặt' : 'Nối'}</button></h2>` + (ntCo() ? `<div class="phan nt-phan">${NTS.map(x => `<button data-nt="mo:${x}" class="h-${ICH[x][1]}">${oI(x)}<span><b>${ICH[x][0]}</b><span class="s">${ntDem(x)}</span></span></button>`).join('')}</div>` + (!ntKey() || Object.keys(NTC).some(l => D[l].some(x => x.id.startsWith('ntc'))) ? '' : `<div class="card pad nt-moi"><b>Chuyển việc và sinh nhật vào app</b><p class="s">Để app nhắc được. Bạn xem và chọn từng mục trước khi chuyển.</p><button class="btn full" data-nt="chuyen">Xem danh sách</button></div>`) : trong('Chưa nối Notion.'));
-  const i = h.indexOf('<h2>Ghi chú mới nhất'); return i < 0 ? h + k : h.slice(0, i) + k + h.slice(i); };
+/* ---- Tìm chung ---- */
 const ntTimCu = timKq;
 timKq = function () { ntTimCu(); const cu = S.ntTim; S.ntTim = $('q').value; if (!ntCo() || !S.ntTim.trim()) { S.ntTim = cu; return; }
   const R = [...NTDL.bai.filter(r => ntHop(r, 'ten', 'nd')).map(r => [`<button class="op" data-nt="bai:${r.id}">`, '</button>', r.ten, 'Bài hay']), ...NTDL.doc.filter(r => ntHop(r, 'ten')).map(r => [`<a class="op nt-a" href="${esc(r.url || ntLink(r.id))}" target="_blank" rel="noopener noreferrer">`, '</a>', r.ten, 'Kho đọc']), ...[...NTDL.sach, ...NTDL.khoa].filter(r => ntHop(r, 'ten', 'ai')).map(r => ['<button class="op" data-nt="mo:n_sach">', '</button>', r.ten, 'Tủ sách']), ...NTDL.noi.filter(r => ntHop(r, 'ten', 'kn')).map(r => ['<button class="op" data-nt="mo:n_noi">', '</button>', r.ten + (r.kn ? ': ' + r.kn : r.di ? '' : ', chưa đi'), 'Nơi đã đi']), ...NTDL.di.filter(r => ntHop(r, 'ten', 'tp')).map(r => ['<button class="op" data-nt="mo:n_noi:ngoai">', '</button>', r.ten + ', ' + r.luc, 'Nơi đã đi'])]; S.ntTim = cu;
