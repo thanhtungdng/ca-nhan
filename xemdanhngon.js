@@ -1,5 +1,5 @@
 /* Màn hình Câu nói mỗi ngày. Câu đã lưu và câu tự thêm nằm ở D.cau: có q là câu lấy từ CAU, không có q là câu tự thêm */
-Object.assign(S, { cauM: 'nay', cauCd: '', cauNg: '', cauTim: '', cauDu: 20, cauX: '' });
+Object.assign(S, { cauM: 'nay', cauCd: '', cauNg: '', cauTim: '', cauDu: 20, cauX: '', cauVao: '' });
 P.tim2 = '<path d="M12 20C5.500 15.500 3.500 12.300 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3.300-2 6.500-8.500 11z"/>';
 P.gui = '<path d="M12 15V4M8 7.500L12 3.500l4 4M6 11H5v9.500h14V11h-1"/>';
 const cauO = x => Array.isArray(x) ? { id: x[0], ng: x[1], cau: x[2], dich: x[3], ai: x[4], nguon: x[5], cd: x[6] } : x.q && cauTheo(x.q) ? cauO(cauTheo(x.q)) : { id: x.q || x.id, rieng: !x.q, ng: x.dich ? 'a' : 'v', cau: x.ten, dich: x.dich || '', ai: x.ai || '', nguon: x.nguon || '', cd: '' };
@@ -11,8 +11,16 @@ const cauChu = c => { const L = esc(c.cau).split('\n').join('<br>'); return `<sp
 const cauTen = c => c.ai || 'Câu của bạn';
 const cauLuuNut = (c, o = '') => { if (c.rieng) return ''; const b = !!cauCo(c.id); return `<button class="ib cau-l${b ? ' on' : ''}" data-cau="luu:${c.id}${o}" aria-pressed="${b}" aria-label="${b ? 'Bỏ lưu câu này' : 'Lưu câu này'}">${ic('tim2')}</button>`; };
 const cauText = c => c.cau + (c.dich ? '\n' + c.dich : '') + '\n' + cauTen(c) + (c.nguon ? ', ' + c.nguon : '');
-/* Thẻ ở Sắp tới, ngay dưới dải 7 ngày */
-const cauToi = () => { if (cauKieu() === 'an') return ''; const c = cauHom(T()); return `<section class="card cau1" aria-label="Câu nói hôm nay"><button class="cau-b" data-cau="xem:${c.id}">${cauChu(c)}</button><div class="cau-f"><button class="cau-n" data-cau="xem:${c.id}" tabindex="-1">${esc(cauTen(c))}</button>${cauLuuNut(c)}</div></section>`; };
+/* Thẻ ở Sắp tới, ngay dưới dải 7 ngày. Mỗi lần vào Sắp tới là câu kế tiếp, đi hết danh sách mới lặp lại.
+   S.cauVao giữ mã câu đang hiện để vẽ lại màn hình không đổi câu; hàm ve xóa nó khi sang màn khác. Vị trí nhớ riêng từng máy ở tk_cauSo. */
+function cauLan() {
+  const c = S.cauVao && cauTim(S.cauVao); if (c) return c;
+  const k = cauKieu(), rieng = k === 'luu' && D.cau.length, o = LS.js('cauSo', {}), m = rieng ? 'luu' : k === 'a' || k === 'v' ? k : 'hai', g = m === 'hai' ? '' : m;
+  const n = rieng ? D.cau.length : vongCau(g, 0).length, i = Number.isInteger(o[m]) ? o[m] + 1 : Math.floor(Math.random() * n);
+  LS.set('cauSo', JSON.stringify({ ...o, [m]: i }));
+  const q = cauO(rieng ? D.cau[i % n] : vongCau(g, Math.floor(i / n))[i % n]); S.cauVao = q.id; return q;
+}
+const cauToi = () => { if (cauKieu() === 'an') return ''; const c = cauLan(); return `<section class="card cau1" aria-label="Câu nói"><button class="cau-b" data-cau="xem:${c.id}">${cauChu(c)}</button><div class="cau-f"><button class="cau-n" data-cau="xem:${c.id}" tabindex="-1">${esc(cauTen(c))}</button>${cauLuuNut(c)}</div></section>`; };
 const cauDong = c => `<div class="row cau-r"><button class="op" data-cau="xem:${c.id}">${cauChu(c)}<span class="s">${esc(cauTen(c))}</span></button>${cauLuuNut(c)}</div>`;
 const cauLoc = () => { const k = bo(S.cauTim).split(/\s+/).filter(Boolean); return CAU.map(cauO).filter(c => (!S.cauCd || c.cd === S.cauCd) && (!S.cauNg || (S.cauNg === 'a') === (c.ng === 'a')) && (!k.length || (h => k.every(x => h.includes(x)))(bo([c.cau, c.dich, c.ai, c.nguon, CHU_DE[c.cd][0]].join(' '))))); };
 const cauDs = () => { const L = cauLoc(); return `<p class="hint" role="status">${L.length} câu</p>${L.length ? the(L.slice(0, S.cauDu).map(cauDong).join('')) : trong('Không có câu nào khớp.')}${L.length > S.cauDu ? '<button class="btn full" data-cau="them:0">Xem thêm</button>' : ''}`; };
@@ -51,5 +59,8 @@ const CAUA = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-cau]'); if (b) { const [a, i, h] = b.dataset.cau.split(':'); CAUA[a](i, h); } });
 document.addEventListener('input', e => { if (e.target.id === 'cauQ') { S.cauTim = e.target.value; S.cauDu = 20; $('cauL').innerHTML = cauDs(); } });
-document.addEventListener('change', e => { if (e.target.id === 'cauK') { D.tv.cau = e.target.value; luu(); ve(1); } });
+document.addEventListener('change', e => { if (e.target.id === 'cauK') { D.tv.cau = e.target.value; S.cauVao = ''; luu(); ve(1); } });
+/* Rời app từ 10 giây trở lên rồi quay lại thì tính là một lần vào */
+let cauRoi = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cauRoi = Date.now(); return; } if (S.tab === 'toi' && cauRoi && Date.now() - cauRoi >= 1e4 && !$('dlg').open) { S.cauVao = ''; veLai(); } });
 if (S.tab === 'toi') ve(1);   // app.js vẽ lần đầu trước khi file này nạp xong
