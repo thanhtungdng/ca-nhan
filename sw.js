@@ -3,7 +3,7 @@
 // - BO: bộ đang dùng. CHO: bộ mới tải xong trong lúc app đang mở, dùng ở lần mở sau.
 // - Mở app: dùng ngay bộ đang có (hoặc bộ chờ nếu đã tải xong), rồi tải ngầm bộ mới và báo. Chỉ chờ mạng khi máy chưa có bộ nào.
 var BO = 'ca-nhan-bo', CHO = 'ca-nhan-bo-cho', PHU = 'ca-nhan-phu';
-var FILES = ['./', 'lich.js', 'dongbo.js', 'ngaysinh.js', 'loigiai.js', 'xemngaysinh.js', 'nguon.js', 'bieutuong.js', 'vannien.js', 'danhngon.js', 'danhngon2.js', 'nen.js', 'app.js', 'tuan.js', 'xemvannien.js', 'xemdanhngon.js', 'xemtienich.js', 'notion.js', 'xemnotion.js', 'app.css', 'chu-latin.woff2', 'chu-vietnamese.woff2', 'chu-latin-nghieng.woff2', 'chu-vietnamese-nghieng.woff2', 'manifest.webmanifest', 'apple-touch-icon.png'];
+var FILES = ['./', 'lich.js', 'dongbo.js', 'ngaysinh.js', 'loigiai.js', 'xemngaysinh.js', 'nguon.js', 'bieutuong.js', 'vannien.js', 'danhngon.js', 'danhngon2.js', 'nen.js', 'app.js', 'tuan.js', 'xemvannien.js', 'xemdanhngon.js', 'xemtienich.js', 'notion.js', 'xemnotion.js', 'xemsotay.js', 'app.css', 'chu-latin.woff2', 'chu-vietnamese.woff2', 'chu-latin-nghieng.woff2', 'chu-vietnamese-nghieng.woff2', 'manifest.webmanifest', 'apple-touch-icon.png'];
 var LINK = FILES.map(function (u) { return new URL(u, self.registration.scope).href; });
 
 function taiBo(kieu) {   // tải đủ cả bộ, thiếu một file là coi như hỏng

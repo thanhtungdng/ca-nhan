@@ -22,7 +22,6 @@ function tuanToi() {
   const t = T(), i = mod(dn(t) + 3, 7); if (i > 0 && i < 6) return '';
   const a = tuanDau(i ? t : cong(t, -1)), s = tuanSo(a); return s.X.length || s.dat ? tuanNut(a, i ? 'Tổng kết tuần này' : 'Tổng kết tuần vừa rồi') : '';
 }
-const tuanSoTay = () => tuanNut(tuanDau(T()), 'Tổng kết tuần');
 const HDT = {
   tuan() { const t = T(); S.tuanD = tuanDau(mod(dn(t) + 3, 7) ? t : cong(t, S.tab === 'toi' ? -1 : 0)); HD.tuanVe(); },
   tuanT() { S.tuanD = cong(S.tuanD, -7); HD.tuanVe('tuanT'); },
