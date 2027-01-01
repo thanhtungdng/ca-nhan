@@ -7,7 +7,8 @@ Object.assign(ICH, {
   n_bai: ['Bài hay', 'tim', hinh('<rect class="n" x="4.500" y="3.500" width="15" height="17" rx="3"/>', '<rect x="4.500" y="3.500" width="15" height="17" rx="3"/>' + net('M8 8h8M8 12h8M8 16h5'))],
   n_not: ['Notion', 'cham', hinh('<rect class="n" x="4" y="4" width="16" height="16" rx="3"/>', '<rect x="4" y="4" width="16" height="16" rx="3"/>' + net('M9 16V8.500l6 7V8'))]
 });
-Object.assign(S, { ntTim: '', ntSach: 'sach', ntTt: '', ntNoi: 'trong', ntBai: 'k' });
+const NTDU = 40;
+Object.assign(S, { ntDu: NTDU, ntTim: '', ntSach: 'sach', ntTt: '', ntNoi: 'trong', ntBai: 'k' });
 const NTS = ['n_doc', 'n_sach', 'n_noi', 'n_bai'], ntCo = () => !!ntKey() || Object.keys(NR).length > 0, ntXoa = r => r.xoa ? 'Đã xóa ở Notion ' + dmy(r.xoa) : '', NTTT = { d: 'Đang đọc', m: 'Muốn đọc', x: 'Đã xong', t: 'Tạm dừng' }, NTKH = { d: 'Đang học', m: 'Định học', x: 'Đã xong' };
 const ntTinh = () => NTDL.noi.filter(x => !x.xoa);
 const ntSao = n => n ? `<span class="nt-sao" role="img" aria-label="${n} trên 5 sao">${'★'.repeat(n)}</span>` : '';
@@ -19,8 +20,9 @@ const ntHop = (r, ...a) => { const k = bo(S.ntTim).trim().split(/\s+/).filter(Bo
 
 /* ---- Bốn trang ---- */
 const ntDocDong = r => `<a class="row nt-a" href="${esc(r.url || ntLink(r.id))}" target="_blank" rel="noopener noreferrer"><span class="op"><span class="t">${esc(r.ten)}</span><span class="s">${esc([ntNguon(r.url) || 'Trang Notion', 'lưu ' + dmy(r.ngay), ntXoa(r)].filter(Boolean).join(', '))}</span></span>${ic('mo')}</a>`;
-const ntDocDs = () => { if (!NTDL.doc.length) return ntRong(); const L = NTDL.doc.filter(r => ntHop(r, 'ten', 'url')); if (!L.length) return trong('Không thấy bài nào khớp.'); const N = [...new Set(L.map(r => r.ngay.slice(0, 4)))]; return N.map(y => `<h2>${y}</h2>` + the(L.filter(r => r.ngay.startsWith(y)).map(ntDocDong).join(''))).join(''); };
-const ntBaiDs = () => { if (!NTDL.bai.length) return ntRong(); const L = NTDL.bai.filter(r => (S.ntTim ? 1 : r.nhom === S.ntBai) && ntHop(r, 'ten', 'nd')); return L.length ? the(L.map(r => `<button class="row nt-b" data-nt="bai:${r.id}"><span class="op"><span class="t">${esc(r.ten)}</span><span class="s haidong">${esc([ntXoa(r), r.nd ? r.nd.slice(0, 300).replace(/^(##|-) /gm, '').replace(/\n/g, ' ') : r.anh ? 'Bài chỉ có ảnh' : 'Bài trống'].filter(Boolean).join('. '))}</span></span>${ic('right')}</button>`).join('')) : trong('Không thấy bài nào khớp.'); };
+const ntThem = (L, f) => f(L.slice(0, S.ntDu)) + (L.length > S.ntDu ? `<p class="hint" role="status">Đang hiện ${S.ntDu} trên ${L.length} bài</p><button class="btn full" data-nt="them">Xem thêm</button>` : '');
+const ntDocDs = () => { if (!NTDL.doc.length) return ntRong(); const L = NTDL.doc.filter(r => ntHop(r, 'ten', 'url')); if (!L.length) return trong('Không thấy bài nào khớp.'); return ntThem(L, L => [...new Set(L.map(r => r.ngay.slice(0, 4)))].map(y => `<h2>${y}</h2>` + the(L.filter(r => r.ngay.startsWith(y)).map(ntDocDong).join(''))).join('')); };
+const ntBaiDs = () => { if (!NTDL.bai.length) return ntRong(); const L = NTDL.bai.filter(r => (S.ntTim ? 1 : r.nhom === S.ntBai) && ntHop(r, 'ten', 'nd')); return L.length ? ntThem(L, L => the(L.map(r => `<button class="row nt-b" data-nt="bai:${r.id}"><span class="op"><span class="t">${esc(r.ten)}</span><span class="s haidong">${esc([ntXoa(r), r.nd ? r.nd.slice(0, 300).replace(/^(##|-) /gm, '').replace(/\n/g, ' ') : r.anh ? 'Bài chỉ có ảnh' : 'Bài trống'].filter(Boolean).join('. '))}</span></span>${ic('right')}</button>`).join(''))) : trong('Không thấy bài nào khớp.'); };
 SO.n_doc = () => ntO('ntQ', 'Tìm trong kho đọc') + `<div id="ntL">${ntDocDs()}</div>` + ntChan;
 SO.n_bai = () => seg('ntBai', [['k', 'Kỹ năng'], ['g', 'Bài học gia đình']]) + ntO('ntQ', 'Tìm trong bài hay') + `<div id="ntL" class="nt-l">${ntBaiDs()}</div>` + ntChan;
 SO.n_sach = () => {
@@ -84,14 +86,15 @@ timKq = function () { ntTimCu(); const cu = S.ntTim; S.ntTim = $('q').value; if 
   kq.insertAdjacentHTML('beforeend', `<h2>Trong Notion<span class="s">${R.length}</span></h2>` + the(R.slice(0, 30).map(([a, b, t, l]) => `<div class="row">${a}<span class="t">${esc(t)}</span>${b}<span class="when">${l}</span></div>`).join('')) + (R.length > 30 ? '<p class="hint">Chỉ hiện 30 kết quả đầu. Gõ thêm chữ để thu hẹp.</p>' : '')); };
 
 const NTA = {
-  mo(k, x) { if ($('dlg').open) $('dlg').close(); S.ntTim = ''; S.ntTt = ''; S.tab = 'so'; S.ich = ''; S.st = k; if (k === 'n_noi') S.ntNoi = x || 'trong'; ve(); },
+  mo(k, x) { if ($('dlg').open) $('dlg').close(); S.ntTim = ''; S.ntDu = NTDU; S.ntTt = ''; S.tab = 'so'; S.ich = ''; S.st = k; if (k === 'n_noi') S.ntNoi = x || 'trong'; ve(); },
+  them() { const n = S.ntDu; S.ntDu += NTDU; $('ntL').innerHTML = S.st === 'n_doc' ? ntDocDs() : ntBaiDs(); $('ntL').querySelectorAll('.nt-a,.nt-b')[n]?.focus({ preventScroll: true }); },
   tt(t) { S.ntTt = t; ve(1); }, bai: ntMoBai, chuyen: ntChuyen, cd: ntCd, form() { hop('Notion', ntForm()); },
   lay() { if (ntDang) return bao('Đang lấy từ Notion.'); ntTai(1).then(o => { bao(o ? 'Đã cập nhật từ Notion.' : ntTT.loi || 'Chưa cập nhật được.'); if ($('ntTr')) ntCd(); }); ntVe(); },
   ngat() { ntNgat(); $('dlg').close(); ve(1); bao('Đã ngắt Notion. Bản sao vẫn còn trong app.'); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-nt]'); if (b) { const [a, ...x] = b.dataset.nt.split(':'); NTA[a](...x); } });
-document.addEventListener('click', e => { const b = e.target.closest('[data-seg^="ntSach"]'); if (b) S.ntTt = ''; }, true);
-document.addEventListener('input', e => { if (e.target.id === 'ntQ') { S.ntTim = e.target.value; $('ntL').innerHTML = S.st === 'n_doc' ? ntDocDs() : ntBaiDs(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-seg^="ntSach"],[data-seg^="ntBai"]'); if (b) { S.ntTt = ''; S.ntDu = NTDU; } }, true);
+document.addEventListener('input', e => { if (e.target.id === 'ntQ') { S.ntTim = e.target.value; S.ntDu = NTDU; $('ntL').innerHTML = S.st === 'n_doc' ? ntDocDs() : ntBaiDs(); } });
 document.addEventListener('change', e => { if (e.target.closest('#ntC')) ntDemC(); });
 document.addEventListener('submit', e => { if (e.target.id === 'ntC') ntLam(); if (e.target.id === 'ntF') ntNop(e.target); });
 /* Xóa dữ liệu khỏi máy thì xóa cả bản sao Notion */
