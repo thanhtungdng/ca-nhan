@@ -13,12 +13,16 @@ const cauLuuNut = (c, o = '') => { if (c.rieng) return ''; const b = !!cauCo(c.i
 const cauText = c => c.cau + (c.dich ? '\n' + c.dich : '') + '\n' + cauTen(c) + (c.nguon ? ', ' + c.nguon : '');
 /* Thẻ ở Sắp tới, ngay dưới dải 7 ngày. Mỗi lần vào Sắp tới là câu kế tiếp, đi hết danh sách mới lặp lại.
    S.cauVao giữ mã câu đang hiện để vẽ lại màn hình không đổi câu; hàm ve xóa nó khi sang màn khác. Vị trí nhớ riêng từng máy ở tk_cauSo. */
+/* Ước chiều cao chữ. Câu dài làm thẻ cao quá 240px ở điện thoại thì dời về cuối vòng, câu ngắn hiện trước */
+const cauDong0 = (s, n) => s ? s.split('\n').reduce((a, x) => a + Math.ceil(x.length / n), 0) : 0;
+const cauDai = c => cauDong0(c[2], c[2].length > 90 ? 42 : 36) * 25 + cauDong0(c[3], 46) * 23 + (c[3] ? 7 : 0) + cauDong0(c[5], 46) * 20 > 118, cauXepNho = {};
+const cauXep = (g, v) => cauXepNho[g + v] ||= (L => [...L.filter(c => !cauDai(c)), ...L.filter(cauDai)])(vongCau(g, v));
 function cauLan() {
   const c = S.cauVao && cauTim(S.cauVao); if (c) return c;
   const k = cauKieu(), rieng = k === 'luu' && D.cau.length, o = LS.js('cauSo', {}), m = rieng ? 'luu' : k === 'a' || k === 'v' ? k : 'hai', g = m === 'hai' ? '' : m;
-  const n = rieng ? D.cau.length : vongCau(g, 0).length, i = Number.isInteger(o[m]) ? o[m] + 1 : Math.floor(Math.random() * n);
+  const n = rieng ? D.cau.length : vongCau(g, 0).length, i = Number.isInteger(o[m]) ? o[m] + 1 : Math.floor(Math.random() * n / 2);
   LS.set('cauSo', JSON.stringify({ ...o, [m]: i }));
-  const q = cauO(rieng ? D.cau[i % n] : vongCau(g, Math.floor(i / n))[i % n]); S.cauVao = q.id; return q;
+  const q = cauO(rieng ? D.cau[i % n] : cauXep(g, Math.floor(i / n))[i % n]); S.cauVao = q.id; return q;
 }
 /* Thẻ Núi xa: chữ câu nói trên nền trời, tác giả và nguồn trên nền núi. Câu thơ, ca dao: --k là số chữ của dòng dài nhất, để app.css thu chữ vừa một dòng. */
 const NUI = '<svg class="nui" viewBox="0 0 390 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C30 28 48 12 74 10c24-2 38 18 66 20 30 2 44-28 76-30 34-2 52 30 84 32 32 2 54-18 90-14v44H0z"/><path d="M0 47c34-4 52-18 86-16 36 2 54 18 92 16 40-2 62-24 102-20 42 4 66 18 110 10v25H0z"/><path d="M0 45c46-8 76 4 120 6 54 2 84-12 136-10 50 2 88 10 134 4v17H0z"/></svg>';
