@@ -1,4 +1,4 @@
-/* Bốn tiện ích: Lương và thuế, Đếm ngày, Giá xăng, và phần không khí, tia UV trong Thời tiết */
+/* Năm tiện ích: Lương và thuế, Đếm ngày, Giá xăng, Giá vàng, và phần không khí, tia UV trong Thời tiết */
 
 /* ---- Lương và thuế thu nhập cá nhân ----
    Thuế: Luật 109/2025/QH15 (biểu 5 bậc), Nghị quyết 110/2025/UBTVQH15 (giảm trừ), từ kỳ tính thuế 2026.
@@ -89,6 +89,67 @@ C.xang = {
   duoi: v => { const i = +v.vung; return `<h2>Giá vùng ${i}</h2>` + the(XG.ds.map(x => { const c = x[i + 2] ? x[i] - x[i + 2] : 0; return `<button class="row nutd" data-c="xang:loai:${esc(x[0])}"><span class="op"><span class="t">${esc(x[0])}</span>${c ? `<span class="s">${c > 0 ? 'Tăng' : 'Giảm'} ${nf(Math.abs(c))} đ</span>` : ''}</span><strong>${nf(x[i])}</strong></button>`; }).join('')) +
     `<p class="hint">Đồng một lít, giá bán lẻ Petrolimex, chép từ webgia.com lúc ${esc(XG.luc)}.${XG.doi ? ' Giá đổi gần nhất: ' + dmy(XG.doi) + '.' : ''}${xgLoi ? ' Chưa lấy được số mới: ' + esc(xgLoi) : ''} Vùng 2 là nơi xa cảng, kho đầu mối. Cây xăng hãng khác có thể khác giá.</p>`; }
 };
+
+/* ---- Giá vàng, bạc: .github/gia-vang.py ghi vang.json vào nhánh ty-gia ----
+   ds: l là v vàng, b bạc, n nữ trang; g là số gam của đơn vị niêm yết; mua là giá tiệm mua vào, ban là giá tiệm bán ra; t là [ngày, mua, bán] của ngày trước đó.
+   ls: lịch sử [ngày, mua, bán] của vài loại. tg: giá thế giới USD một ounce. Số dưới đây chỉ dùng khi chưa lấy được số mới */
+let VG = {"ds":[{"ten":"Nhẫn tròn DOJI Hưng Thịnh Vượng","l":"v","g":3.75,"mua":12900000,"ban":13350000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Kim TT, AVPL DOJI","l":"v","g":3.75,"mua":12900000,"ban":13350000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Vàng miếng SJC tại DOJI","l":"v","g":3.75,"mua":12910000,"ban":13310000,"ngay":"2027-01-01","gio":"18:00"},{"ten":"Vàng miếng SJC","l":"v","g":3.75,"mua":12910000,"ban":13310000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nhẫn SJC 99,99%","l":"v","g":3.75,"mua":12890000,"ban":13290000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Vàng PNJ","l":"v","g":3.75,"mua":12600000,"ban":13050000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nhẫn trơn Bảo Tín Minh Châu","l":"v","g":3.75,"mua":12990000,"ban":13390000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nhẫn tròn Phú Quý","l":"v","g":3.75,"mua":12950000,"ban":13310000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Vàng miếng SJC tại Mi Hồng","l":"v","g":3.75,"mua":13200000,"ban":13350000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Vàng 99,9% Mi Hồng","l":"v","g":3.75,"mua":13200000,"ban":13350000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nữ trang DOJI 99,99%","l":"n","g":3.75,"mua":12150000,"ban":12550000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nữ trang DOJI 99,9%","l":"n","g":3.75,"mua":12100000,"ban":12500000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Nữ trang DOJI 99%","l":"n","g":3.75,"mua":11870000,"ban":12300000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Bạc DOJI 1 lượng","l":"b","g":37.5,"mua":1566000,"ban":1636000,"ngay":"2027-01-01","gio":"18:00"},{"ten":"Bạc DOJI 5 lượng","l":"b","g":187.5,"mua":7830000,"ban":8180000,"ngay":"2027-01-01","gio":"18:00"},{"ten":"Bạc 999 tại DOJI, miếng, thanh, thỏi","l":"b","g":37.5,"mua":1526000,"ban":1606000,"ngay":"2027-01-01","gio":"18:00"},{"ten":"Bạc thỏi Bảo Tín Mạnh Hải 1 lượng","l":"b","g":37.5,"mua":1523000,"ban":1570000,"ngay":"2027-01-01","gio":"20:40"},{"ten":"Bạc thỏi Bảo Tín Mạnh Hải 1 kg","l":"b","g":1000,"mua":40614000,"ban":41867000,"ngay":"2027-01-01","gio":"20:40"}],"ls":{},"tg":{"v":{"gia":3588.9,"luc":"2027-01-01 04:59","n":[]},"b":{"gia":42.54,"luc":"2027-01-01 04:59","n":[]}}};
+const VG_NHAN = 'Nhẫn tròn DOJI Hưng Thịnh Vượng', VG_SJC = 'Vàng miếng SJC', OZ_G = 31.1034768, VG_DV = { chi: ['chỉ', 3.75], luong: ['lượng', 37.5], kg: ['kg', 1000] };
+let vgHoi = 0, vgLoi = ''; Object.assign(S, { vgNguon: 'nuoc', vgKy: '90' });
+const nhanVg = o => { if (o && Array.isArray(o.ds) && ['v', 'b'].every(l => o.ds.some(x => x.l === l)) && o.ds.every(x => typeof x.ten === 'string' && x.mua > 0 && x.ban > 0 && x.g > 0 && NGAYV.test(x.ngay))) VG = o; };
+nhanVg(LS.js('vang'));
+async function layVg() {
+  layTg(); if (Date.now() - vgHoi < 18e5) return; vgHoi = Date.now();
+  try { const r = await fetch('https://raw.githubusercontent.com/thanhtungdng/ca-nhan/ty-gia/vang.json', { cache: 'no-cache' }); if (!r.ok) throw Error('máy chủ báo lỗi ' + r.status + '.'); const o = await r.json(); nhanVg(o); LS.set('vang', JSON.stringify(o)); vgLoi = ''; }
+  catch (e) { vgLoi = e instanceof TypeError ? 'không có mạng.' : e.message; vgHoi = Date.now() - 174e4; }
+  if (S.tab === 'ich' && S.ich === 'vang') { if (banTay()) tinhLai('vang'); else ve(1); }
+}
+const vgBac = () => lay0('vang', 'kim', 'v') === 'b', vgChi = b => b ? VG_DV.luong : VG_DV.chi, vgThuong = s => s[0].toLowerCase() + s.slice(1);
+const vgNgan = d => dmy(d).slice(0, 5), vgLech = c => c ? (c > 0 ? 'tăng ' : 'giảm ') + nf(Math.abs(c)) : 'không đổi';
+C.vang = {
+  f: () => { const b = vgBac(), ban = lay0('vang', 'kieu', 'ban') === 'ban', L = VG.ds.filter(x => b ? x.l === 'b' : x.l !== 'b'), dv = b ? ['luong', 'kg', 'chi'] : ['chi', 'luong'], chon = lay0('vang', 'dv', dv[0]); return [
+    { i: 'kim', t: 'Kim loại', l: 'seg', d: 'v', op: [['v', 'Vàng'], ['b', 'Bạc']] },
+    { i: 'loai', t: 'Loại', l: 'sel', d: L[0].ten, op: L.map(x => [x.ten, x.ten]) },
+    { i: 'kieu', t: 'Bạn muốn', l: 'seg', d: 'ban', op: [['ban', 'Bán cho tiệm'], ['mua', 'Mua của tiệm']] },
+    { i: b ? 'xb' : 'x', t: 'Số lượng', l: 'so', d: '1', dv: VG_DV[dv.includes(chon) ? chon : dv[0]][0], nua: 1 },
+    { i: 'dv', t: 'Đơn vị', l: 'sel', d: dv[0], op: dv.map(k => [k, k === 'luong' ? 'Lượng (cây)' : k === 'kg' ? 'Kilôgam' : 'Chỉ']), ve: 1, nua: 1 },
+    ...(ban ? [{ i: b ? 'gvb' : 'gv', t: 'Giá bạn đã mua, một ' + vgChi(b)[0] + ' (để 0 nếu không cần)', l: 'tien', d: '0' }] : [])]; },
+  k: v => { const b = v.kim === 'b', r = VG.ds.find(x => x.ten === v.loai), x = so(b ? v.xb : v.x, 1), [dv, g] = VG_DV[v.dv], [dn1, g1] = vgChi(b), ban = v.kieu === 'ban', gam = x * g, gia = ban ? r.mua : r.ban, von = ban ? so(b ? v.gvb : v.gv) : 0;
+    if (!(x > 0) || gam > 1e7) return kqTo('Chưa tính được', '–', 'Nhập số lượng lớn hơn 0.');
+    const tien = gam * gia / r.g, goc = gam * von / g1, lai = tien - goc;
+    return kqTo(ban ? 'Bán được' : 'Mua hết', nf(tien) + ' đ', nf(x, 3) + ' ' + dv + ', ' + vgThuong(r.ten), [[(ban ? 'Tiệm mua vào' : 'Tiệm bán ra') + ', một ' + dn1, nf(gia / r.g * g1) + ' đ'],
+      von > 0 ? [Math.abs(lai) < .5 ? 'Hòa vốn' : lai > 0 ? 'Đang lãi' : 'Đang lỗ', nf(Math.abs(lai)) + ' đ (' + nf(Math.abs(lai) / goc * 100, 1) + '%)'] : ['Chênh mua và bán', nf(gam * (r.ban - r.mua) / r.g) + ' đ']]); },
+  duoi: v => { const b = v.kim === 'b', r = VG.ds.find(x => x.ten === v.loai), L = VG.ds.filter(x => b ? x.l === 'b' : x.l !== 'b'), moi = VG.ds.reduce((a, x) => x.ngay + x.gio > a.ngay + a.gio ? x : a), cot = v.kieu === 'ban' ? 1 : 2, [dv, g1] = vgChi(b);
+    const dong = x => { const c = x.t && (cot === 1 ? x.mua : x.ban) - x.t[cot], p = [x.t && (cot === 1 ? 'Mua vào ' : 'Bán ra ') + vgLech(c) + ' so với ' + vgNgan(x.t[0]), b && x.g !== g1 && 'Tính ra một lượng: ' + nf(x.mua / x.g * g1) + ' và ' + nf(x.ban / x.g * g1), x.ngay < moi.ngay && 'Giá cũ, ngày ' + dmy(x.ngay)].filter(Boolean);
+      return `<button class="vgd${x === r ? ' on' : ''}" data-c="vang:loai:${esc(x.ten)}"${x === r ? ' aria-current="true"' : ''}><span class="op"><span class="t">${esc(x.ten)}</span>${p.map(y => `<span class="s">${y}</span>`).join('')}</span><strong>${nf(x.mua)}</strong><strong>${nf(x.ban)}</strong></button>`; };
+    const bangGia = X => '<div class="card vgb"><div class="vgd"><span></span><span>Mua vào</span><span>Bán ra</span></div>' + X.map(dong).join('') + '</div>', nt = L.filter(x => x.l === 'n'), cu = dn(T()) - dn(moi.ngay);
+    const w = VG.tg && VG.tg[b ? 'b' : 'v'], usd = TG.USD && TG.USD[3], tg = w && usd ? w.gia * usd / OZ_G * g1 : 0, h = (a, z, c = '') => `<div class="row tnr"><span class="op"><span class="t">${a}</span>${c ? `<span class="s">${c}</span>` : ''}</span><strong class="tn">${z}</strong></div>`, lech = r.ban / r.g * g1 - tg;
+    return (cu > 1 ? `<p class="loi">Giá đang hiện là của ngày ${dmy(moi.ngay)}, ${cu} ngày chưa có số mới.</p>` : '') + (!b && !L.some(x => x.ten === VG_NHAN) ? '<p class="loi">Chưa lấy được giá nhẫn DOJI trong 7 ngày qua.</p>' : '') +
+      (b ? '<h2>Giá bạc</h2>' + bangGia(L) : '<h2>Giá một chỉ</h2>' + bangGia(L.filter(x => x.l === 'v'))) + vgHinh(b, r, cot) +
+      (tg ? '<h2>So với thế giới</h2>' + the(h('Một ounce', nf(w.gia, 2) + ' USD', 'Hợp đồng COMEX, lúc ' + esc(w.luc.slice(11)) + ' ' + vgNgan(w.luc.slice(0, 10))) + h('Quy ra một ' + dv, nf(tg) + ' đ', 'Theo giá USD bán ra của Vietcombank') + h('Loại đang chọn bán ra ' + (lech < 0 ? 'thấp hơn' : 'cao hơn'), nf(Math.abs(lech)) + ' đ', nf(Math.abs(lech) / tg * 100, 1) + '% so với thế giới')) : '') +
+      (nt.length ? `<details${r.l === 'n' ? ' open' : ''}><summary>Nữ trang DOJI</summary>${bangGia(nt)}</details>` : '') +
+      `<p class="hint">Cập nhật ${esc(moi.gio)} ngày ${dmy(moi.ngay)}, vài lần một ngày nên có thể chậm vài giờ.${vgLoi ? ' Chưa lấy được số mới: ' + esc(vgLoi) : ''} Nhẫn và nữ trang DOJI lấy từ topi.vn, các loại khác từ webgia.com, thế giới từ Yahoo Finance. Mua vào, bán ra là giá của tiệm. 1 lượng = 10 chỉ = 37,5 gam. Quy đổi thế giới chưa tính thuế, phí. Hỏi lại tiệm trước khi mua bán.</p>`; }
+};
+/* Biểu đồ giá: trong nước theo loại đang chọn, chưa đủ hai ngày thì vàng mượn SJC. Chạm hoặc rê để xem từng ngày */
+let vgBd = null;
+function vgHinh(b, r, cot) {
+  const ls = VG.ls || {}, co = k => (ls[k] || []).length > 1, w = ((VG.tg || {})[b ? 'b' : 'v'] || {}).n || [], ten = co(r.ten) ? r.ten : !b && co(VG_SJC) ? VG_SJC : '', ngoai = S.vgNguon === 'tg' || !ten;
+  const het = (ngoai ? w.map(x => [x[0], x[1]]) : ls[ten].map(x => [x[0], x[cot]])), D0 = het.filter(x => x[0] >= cong(T(), -S.vgKy)); if (het.length < 2) return '';
+  const nut = '<h2>Giá mấy tháng qua</h2>' + (ten && w.length > 1 ? seg('vgNguon', [['nuoc', 'Trong nước'], ['tg', 'Thế giới']]) : '') + seg('vgKy', [['30', '1 tháng'], ['90', '3 tháng'], ['180', '6 tháng']]);
+  if (D0.length < 2) return nut + '<div class="card pad s">Khoảng này chưa đủ hai ngày có giá.</div>';
+  const so1 = D0.map(x => x[1]), lo = Math.min(...so1), hi = Math.max(...so1), n0 = dn(D0[0][0]), n1 = dn(D0[D0.length - 1][0]), X = d => 4 + 312 * (dn(d) - n0) / (n1 - n0), Y = g => 112 - 100 * (g - lo) / (hi - lo || 1), dv = ngoai ? ' USD' : ' đ', le = ngoai ? 2 : 0, cuoi = D0[D0.length - 1], pt1 = (cuoi[1] / D0[0][1] - 1) * 100;
+  vgBd = D0.map(x => [X(x[0]), Y(x[1]), dmy(x[0]), nf(x[1], le) + dv]); const c = vgBd[vgBd.length - 1];
+  return nut + `<div class="card pad"><span class="s">${ngoai ? (b ? 'Bạc' : 'Vàng') + ' thế giới, một ounce' : esc(ten) + ', tiệm ' + (cot === 1 ? 'mua vào' : 'bán ra')}</span><div class="vgo" id="vgo" aria-live="off"><b>${c[3]}</b><span class="s">${c[2]}</span></div>
+<svg class="duong vgs" id="vgs" viewBox="0 0 320 120" role="img" aria-label="Từ ${dmy(D0[0][0])} tới ${dmy(cuoi[0])}, thấp nhất ${nf(lo, le) + dv}, cao nhất ${nf(hi, le) + dv}"><path class="vgl" d="M4 12H316M4 112H316"/><polyline points="${vgBd.map(x => x[0].toFixed(1) + ',' + x[1].toFixed(1)).join(' ')}"/><path class="vgk" id="vgk" d="M${c[0]} 8V116"/><circle id="vgc" cx="${c[0]}" cy="${c[1]}" r="4.5"/></svg>
+<div class="cotn"><span>${dmy(D0[0][0])}</span><span>${dmy(cuoi[0])}</span></div><p class="s">Thấp nhất ${nf(lo, le) + dv}, cao nhất ${nf(hi, le) + dv}. ${Math.abs(pt1) < .05 ? 'Cuối kỳ bằng đầu kỳ' : 'Cuối kỳ ' + (pt1 > 0 ? 'cao' : 'thấp') + ' hơn đầu kỳ ' + nf(Math.abs(pt1), 1) + '%'}.</p></div>` +
+    (!ngoai && ten !== r.ten && ls[r.ten] ? `<p class="hint">Giá ${vgThuong(r.ten)} bắt đầu được ghi từ ${dmy(ls[r.ten][0][0])}, từ ngày hôm sau sẽ có biểu đồ riêng. Trong lúc chờ, đây là giá SJC.</p>` : '') +
+    `<details><summary>Giá từng ngày</summary>${bang(['Ngày', ngoai ? 'USD một ounce' : cot === 1 ? 'Mua vào' : 'Bán ra'], D0.slice(-31).reverse().map(x => [dmy(x[0]), nf(x[1], le)]))}</details>`;
+}
+function vgRe(e) {
+  const s = e.target.closest && e.target.closest('#vgs'); if (!s || !vgBd) return; const q = s.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 320, p = vgBd.reduce((a, z) => Math.abs(z[0] - x) < Math.abs(a[0] - x) ? z : a);
+  $('vgo').innerHTML = `<b>${p[3]}</b><span class="s">${p[2]}</span>`; $('vgk').setAttribute('d', `M${p[0]} 8V116`); $('vgc').setAttribute('cx', p[0]); $('vgc').setAttribute('cy', p[1]);
+}
+document.addEventListener('pointermove', vgRe); document.addEventListener('pointerdown', vgRe);
 
 /* ---- Không khí và tia UV: Open-Meteo, dữ liệu CAMS ---- */
 const AQI = [[50, 'Tốt', '#2c9a5b', 'Ra ngoài bình thường.'], [100, 'Trung bình', '#e0a400', 'Hầu hết mọi người ra ngoài bình thường.'], [150, 'Kém', '#e4722e', 'Trẻ nhỏ, người già, người có bệnh hô hấp nên bớt vận động mạnh ngoài trời.'], [200, 'Xấu', '#c22f2f', 'Nên bớt vận động mạnh ngoài trời, ra đường nên đeo khẩu trang lọc bụi mịn.'], [300, 'Rất xấu', '#8446b0', 'Nên hạn chế ra ngoài.'], [1e9, 'Nguy hại', '#7a1f35', 'Nên ở trong nhà, đóng cửa.']];
