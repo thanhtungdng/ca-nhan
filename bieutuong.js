@@ -6,6 +6,12 @@ tt:['Thời tiết','lam',hinh(net('M7 19a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.50
 hg:['Hẹn giờ','cam',hinh(vong(12,13.5,7.5,NEN),vong(12,13.5,7.5)+net('M12 9.500v4l2.500 1.500M9.500 3h5M12 3v3')),'Tập trung và nghỉ'],
 cau:['Câu nói hay','vang',hinh(net('M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 3.500V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',NEN),net('M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 3.500V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10.500 9H8v2.500h2.500zM10.500 11.500c0 1.300-.7 2-2 2.300M16 9h-2.500v2.500H16zM16 11.500c0 1.300-.7 2-2 2.300')),'Danh ngôn, tục ngữ, ca dao'],
 dem:['Đếm ngày','hong',hinh(net('M6 3.500h12c0 5-3.500 6.500-3.500 8.500s3.500 3.500 3.500 8.500H6c0-5 3.500-6.500 3.500-8.500S6 8.500 6 3.500z',NEN),net('M4.500 3.500h15M4.500 20.500h15M6 3.500c0 5 3.500 6.500 3.500 8.500S6 15.500 6 20.500M18 3.500c0 5-3.500 6.500-3.500 8.500s3.500 3.500 3.500 8.500M9.500 17.500h5')),'Còn hoặc đã bao lâu'],
+gt:['Giải trí','tim',hinh(net('M8 7.500h8a5 5 0 0 1 5 5l.5 3.500a2.500 2.500 0 0 1-4.500 1.700L15.500 16h-7L7 17.700A2.500 2.500 0 0 1 2.500 16l.5-3.500a5 5 0 0 1 5-5z',NEN),net('M8 7.500h8a5 5 0 0 1 5 5l.5 3.500a2.500 2.500 0 0 1-4.500 1.700L15.500 16h-7L7 17.700A2.500 2.500 0 0 1 2.500 16l.5-3.500a5 5 0 0 1 5-5zM8.500 10v3.500M6.700 11.700h3.600')+vong(15,10.8,.6)+vong(17,12.8,.6)),'Cờ, sudoku'],
+vua:['Cờ vua','vang',hinh(net('M8 17c0-4 2-5.500 4-8-1 0-3 1.500-4.500 1.500S5.500 8.500 7 7s3-3.500 6-4l.5 2C17 6 18.500 11 17.500 17z',NEN),net('M8 17c0-4 2-5.500 4-8-1 0-3 1.500-4.500 1.500S5.500 8.500 7 7s3-3.500 6-4l.5 2C17 6 18.500 11 17.500 17zM6.500 20.500h12'))],
+tuong:['Cờ tướng','do',hinh(vong(12,12,9,NEN),vong(12,12,9)+net('M12 7.500v9M8.500 11h7v3.500h-7z'))],
+caro:['Cờ caro','lam',hinh('<rect class="n" x="3.500" y="3.500" width="17" height="17" rx="3"/>','<rect x="3.500" y="3.500" width="17" height="17" rx="3"/>'+net('M12 3.500v17M3.500 12h17M6 6l3.500 3.500M9.500 6L6 9.500')+vong(16.2,16.2,1.9))],
+covay:['Cờ vây','ngoc',hinh(vong(8.5,8.5,4,NEN),vong(8.5,8.5,4)+vong(15.5,15.5,4)+net('M12.500 8.500H21M8.500 12.500V21M15.500 3v8.500M3 15.500h8.500'))],
+sudo:['Sudoku','cham',hinh('<rect class="n" x="3.500" y="3.500" width="17" height="17" rx="3"/>','<rect x="3.500" y="3.500" width="17" height="17" rx="3"/>'+net('M12 3.500v17M3.500 12h17M7.500 6.500v2.700M15 14.700h2.500l-1.500 3.300'))],
 luong:['Lương, thuế','lam',hinh(net('M5 3.500h14v17l-2.300-1.500-2.300 1.500L12 19l-2.400 1.500L7.300 19 5 20.500z',NEN),net('M5 3.500h14v17l-2.300-1.500-2.300 1.500L12 19l-2.400 1.500L7.300 19 5 20.500zM9 14l6-6')+vong(9.3,8.5,.9)+vong(14.7,13.5,.9)),'Gộp ra thực nhận'],
 xang:['Giá xăng','cam',hinh('<rect class="n" x="4" y="3.500" width="10" height="17" rx="2"/>','<rect x="4" y="3.500" width="10" height="17" rx="2"/>'+net('M7 7h4v3.500H7zM2.500 20.500h13M14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.700 1.700 0 0 0 3.400 0V9L17 5.500')),'Petrolimex, tiền đi đường'],
 vang:['Giá vàng, bạc','vang',hinh(net('M8.500 5h7l2 6h-11zM4.500 13h7l2 6h-11zM12.500 13h7l2 6h-7z',NEN),net('M8.500 5h7l2 6h-11zM4.500 13h6.500l2 6h-10.500zM13 13h6.500l2 6H15z')),'Nhẫn DOJI, SJC, thế giới'],
@@ -28,6 +34,8 @@ ng:['Người quen','hong',hinh(vong(9,8.5,3.5,NEN)+net('M2.500 20c0-4 2.500-6 6
 mc:['Mẫu chép','cham',hinh('<rect class="n" x="8" y="8" width="12" height="13" rx="3"/>','<rect x="8" y="8" width="12" height="13" rx="3"/>'+net('M16 8V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h1M11.500 12.500h5M11.500 16h3'))],
 mu:['Mượn đồ','cam',hinh(net('M4 9l8-4 8 4v8l-8 4-8-4z',NEN),net('M4 8.500L12 4.500l8 4v8L12 20.500l-8-4zM4 8.500l8 4 8-4M12 12.500v8M8 6.500l8 4'))],
 nk:['Ngăn khóa','lam',hinh('<rect class="n" x="4.500" y="10.500" width="15" height="10" rx="3"/>','<rect x="4.500" y="10.500" width="15" height="10" rx="3"/>'+net('M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500'))]};
+/* Các trò trong mục Giải trí, theo thứ tự hiện ra */
+const TRO=['vua','tuong','caro','covay','sudo'];
 
 /* Chủ đề kế hoạch: tên, sắc, hình, từ gợi ý. Chưa chọn thì đoán theo tên kế hoạch, gõ có dấu hay không đều nhận */
 const CD={
