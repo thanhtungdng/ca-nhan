@@ -54,7 +54,7 @@ Object.assign(S, { htM: 'hai', htV: 'cuoi', htA: null, htB: null, htC: null, htN
 const htGioi = id => id === 'toi' ? D.hs.gioi : (D.nsx.find(r => r.id === id) || {}).gioi;
 const htMan = (id, g = 'Nam') => { const p = vlNguoi().find(p => p.id === id); return p ? { id, y: p.y, g: htGioi(id) || g } : null; };
 const htGoi = o => { const p = vlNguoi().find(p => p.id === o.id); return p && p.y === o.y ? p.id === 'toi' ? 'Bạn' : p.ten : htTen(o.y); };
-function htDau() { if (!S.htA) S.htA = htMan('toi') || { id: '', y: 1990, g: 'Nam' }; if (!S.htC) S.htC = htMan('toi') || { id: '', y: 1990, g: 'Nam' }; if (!S.htB) { const g = S.htA.g === 'Nam' ? 'Nữ' : 'Nam'; S.htB = { id: '', y: 0, g }; } if (!S.htN) { const l = toLunar(T()); S.htN = l.m === 1 && l.d <= 3 ? l.y : l.y + 1; } }
+function htDau() { if (!S.htA) S.htA = htMan('toi') || { id: '', y: 0, g: 'Nam' }; if (!S.htC) S.htC = htMan('toi') || { id: '', y: 0, g: 'Nam' }; if (!S.htB) { const g = S.htA.g === 'Nam' ? 'Nữ' : 'Nam'; S.htB = { id: '', y: 0, g }; } if (!S.htN) { const l = toLunar(T()); S.htN = l.m === 1 && l.d <= 3 ? l.y : l.y + 1; } }
 function htChon(k, nhan, gioi) {
   const o = S[k], L = vlNguoi();
   return `<div class="ht-c"><h2 class="xt">${nhan}</h2>${L.length ? `<label for="${k}i">Chọn người</label><select id="${k}i" data-hti="${k}"><option value="">Nhập năm sinh</option>${L.map(p => `<option value="${p.id}"${p.id === o.id ? ' selected' : ''}>${p.id === 'toi' ? 'Bạn' : esc(p.ten)} (${htTen(p.y)})</option>`).join('')}</select>` : ''}
