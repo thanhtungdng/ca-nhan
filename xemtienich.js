@@ -187,10 +187,19 @@ async function layKk() {
   const n = noiTt(), k = n[1] + ',' + n[2], c = LS.js('kk'); if (c && c.k === k && Date.now() - c.luc < 36e5 || kkHoi === k) return; kkHoi = k;
   try { const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${n[1]}&longitude=${n[2]}&hourly=us_aqi,pm2_5,uv_index&timezone=Asia%2FHo_Chi_Minh&forecast_days=3`), j = await r.json(); if (!r.ok || !j.hourly) throw Error(r.status === 429 ? 'Open-Meteo báo quá nhiều lượt gọi, thử lại sau.' : 'Open-Meteo báo lỗi ' + r.status + '.'); LS.set('kk', JSON.stringify({ k, luc: Date.now(), h: j.hourly })); kkLoi = ''; }
   catch (e) { kkLoi = e instanceof TypeError ? 'Không lấy được số liệu không khí. Kiểm tra mạng.' : e.message; }
-  finally { if (kkHoi === k) kkHoi = ''; } if (S.tab === 'ich' && S.ich === 'tt') ve(1, 1);
+  finally { if (kkHoi === k) kkHoi = ''; } if (S.tab === 'ich' && (S.ich === 'tt' || !S.ich)) ve(1, 1);
+}
+function kkGio() {   // số liệu đã lưu và vị trí giờ này, i < 0 là chưa có
+  const n = noiTt(), c = LS.js('kk'), h = c && c.k === n[1] + ',' + n[2] ? c.h : null;
+  return { h, i: h ? h.time.findIndex(x => x.slice(0, 13) === T() + 'T' + z2(new Date().getHours())) : -1 };
+}
+function kkNho() {   // dòng UV, AQI giờ này trên ô Thời tiết của tab Tiện ích
+  const { h, i } = kkGio(); if (i < 0) return '';
+  const o = (ten, x, B) => { if (x === null || x === undefined) return ''; const m = B.find(b => x <= b[0]); return `<span><i style="background:${m[2]}"></i>${ten} ${x}<span class="an"> ${m[1]}</span></span>`; }, u = h.uv_index[i];
+  return `<span class="kk-n">${o('UV', u === null ? null : Math.round(u), UVB)}${o('AQI', h.us_aqi[i], AQI)}</span>`;
 }
 function kkThe() {
-  const n = noiTt(), c = LS.js('kk'), t = T(), h = c && c.k === n[1] + ',' + n[2] ? c.h : null, i = h ? h.time.findIndex(x => x.slice(0, 13) === t + 'T' + z2(new Date().getHours())) : -1, dau = '<h2>Không khí và nắng</h2>';
+  const { h, i } = kkGio(), t = T(), dau = '<h2>Không khí và nắng</h2>';
   if (i < 0) return dau + `<div class="card pad s" role="status">${kkLoi ? esc(kkLoi) : 'Đang lấy số liệu…'}</div>`;
   const a = h.us_aqi[i], m = a === null ? null : AQI.find(x => a <= x[0]), pm = h.pm2_5[i], N = h.time.map((x, j) => ({ d: x.slice(0, 10), g: +x.slice(11, 13), u: Math.round(h.uv_index[j] ?? 0) })), H = N.filter(x => x.d === t), con = H.filter(x => x.g >= +h.time[i].slice(11, 13)), cao = H.reduce((p, x) => x.u > p.u ? x : p, H[0]), u = N[i].u, um = UVB.find(x => u <= x[0]), nang = H.filter(x => x.u >= 3), conNang = con.some(x => x.u >= 3);
   const o = (ten, so, mm, phu) => `<div class="kk-o"><span class="s">${ten}</span><b>${so}</b><span class="kk-m"><i style="background:${mm[2]}"></i>${mm[1]}</span><span class="s">${phu}</span></div>`;

@@ -194,8 +194,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 /* lương, đếm ngày, giá xăng, không khí */
 .tnr .op{display:grid;align-content:center}.tn{font-variant-numeric:tabular-nums;white-space:nowrap}
 .demt{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);padding:14px 16px;text-align:left;color:inherit;margin:0 0 10px}.dem-s{flex:none;width:92px;color:var(--acc)}.dem-s b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dem-s span{font-size:13px}.demt.qua .dem-s{color:var(--mute)}.demt .op{min-width:0}.demt .s{display:block}
-.kk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kk-o>*{display:block}.kk-o b{font-size:32px;line-height:1.2;letter-spacing:-.02em}.kk-o .kk-m{display:flex;align-items:center;gap:7px;font-weight:600}.kk-m i{width:12px;height:12px;border-radius:4px;flex:none}.kk-l{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
-@media(max-width:359px){.to2{font-size:13px}.to2 .tr,.to2 .trang{width:22px;height:22px;right:11px}}
+.kk-n{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-weight:600}.kk-n>span{white-space:nowrap}.kk-n i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.kk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kk-o>*{display:block}.kk-o b{font-size:32px;line-height:1.2;letter-spacing:-.02em}.kk-o .kk-m{display:flex;align-items:center;gap:7px;font-weight:600}.kk-m i{width:12px;height:12px;border-radius:4px;flex:none}.kk-l{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:359px){.to2{font-size:13px}.kk-n{gap:0 8px}.kk-n i{width:7px;height:7px;margin-right:4px}.to2 .tr,.to2 .trang{width:22px;height:22px;right:11px}}
 /* Sắp tới trên điện thoại: giữ khoảng cách như khi Hôm nay, Cần trả còn nằm ở khối sau */
 @media(max-width:899.98px){.gop>.cau1+h2{margin-top:36px}.gop>.bay+h2{margin-top:28px}.doi>.gop+div>h2:first-child{margin-top:12px}}
 /* Nội dung lấy từ Notion */
