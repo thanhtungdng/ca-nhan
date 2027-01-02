@@ -167,7 +167,7 @@ const VE = { vua: v => veCo('vua', v), tuong: v => veCo('tuong', v), caro: veCar
 
 /* ---------- Máy đi: vẽ xong màn hình rồi mới nghĩ. Rời màn hình hoặc đi lại thì bỏ ---------- */
 const luot = (g, v) => g === 'caro' || g === 'covay' ? v.nuoc.length % 2 ? -1 : 1 : theCo(g, v).s.t;
-const dangChoi = () => S.tab === 'ich' && S.st === 'van' && TRO.includes(S.ich) ? S.ich : '';
+const dangChoi = () => S.tab === 'ich' && S.st === 'van' && CO.includes(S.ich) ? S.ich : '';
 function huyNghi() { if (M.nghi) { clearTimeout(M.nghi.hen); if (M.nghi.huy) M.nghi.huy(); M.nghi = null; } }
 function sau() {
   const g = dangChoi(), v = g && van[g]; if (M.nghi && M.nghi.v !== v) huyNghi(); if (!v) return;
@@ -210,13 +210,16 @@ const MAU = {
   tuong: `<svg viewBox="0 0 80 60" class="m-tuong"><path d="M0 10H80M0 30H80M0 50H80M20 0V60M40 0V60M60 0V60M20 10L60 50M60 10L20 50"/><g transform="translate(9 19) scale(.56)" class="gt-qt den"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="20" r="16"/><text class="han" x="20" y="28" font-size="22">車</text></g><g transform="translate(48 19) scale(.56)" class="gt-qt do"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="20" r="16"/><text class="han" x="20" y="28" font-size="22">帥</text></g></svg>`,
   caro: `<svg viewBox="0 0 80 60" class="m-caro"><path d="M0 15H80M0 30H80M0 45H80M10 0V60M25 0V60M40 0V60M55 0V60M70 0V60"/><path class="x" d="M14 4l7 7m0-7l-7 7M29 19l7 7m0-7l-7 7M44 34l7 7m0-7l-7 7M59 4l7 7m0-7l-7 7"/>${o1(47.5, 22.5, 4, 'o')}${o1(32.5, 37.5, 4, 'o')}${o1(62.5, 52.5, 4, 'o')}</svg>`,
   covay: `<svg viewBox="0 0 80 60" class="m-vay"><path d="M0 10H80M0 23.300H80M0 36.600H80M0 50H80M13 0V60M26.500 0V60M40 0V60M53.500 0V60M67 0V60"/>${o1(26.5, 23.3, 6, 'den')}${o1(40, 23.3, 6, 'tr')}${o1(26.5, 36.6, 6, 'den')}${o1(40, 36.6, 6, 'den')}${o1(53.5, 36.6, 6, 'tr')}${o1(53.5, 10, 6, 'tr')}${o1(13, 50, 6, 'den')}</svg>`,
-  sudo: `<svg viewBox="0 0 80 60" class="m-sudo"><path d="M0 20H80M20 0V60M60 0V60"/><path class="dd" d="M0 40H80M40 0V60"/><text x="10" y="16">5</text><text x="50" y="16">3</text><text x="30" y="36" class="e">7</text><text x="70" y="36">1</text><text x="10" y="56">8</text><text x="50" y="56" class="e">6</text></svg>`
+  sudo: `<svg viewBox="0 0 80 60" class="m-sudo"><path d="M0 20H80M20 0V60M60 0V60"/><path class="dd" d="M0 40H80M40 0V60"/><text x="10" y="16">5</text><text x="50" y="16">3</text><text x="30" y="36" class="e">7</text><text x="70" y="36">1</text><text x="10" y="56">8</text><text x="50" y="56" class="e">6</text></svg>`,
+  get rubik() { return window.XEMRB.bia(); }
 };
-const TA = { vua: 'Máy hoặc hai người', tuong: 'Máy hoặc hai người', caro: 'Bàn 3 tới 15 ô', covay: 'Bàn 9, 13 và 19', sudo: 'Ba mức, có gợi ý' };
-U.gt = () => { const A = TRO.map(g => [g, dangDo(g, lay1(g))]), d = A.filter(x => x[1]).sort((a, b) => (van[b[0]].luc || 0) - (van[a[0]].luc || 0))[0];
+/* Rubik không phải ván cờ, màn riêng ở xemrubik.js */
+const CO = TRO.filter(g => g !== 'rubik');
+const TA = { vua: 'Máy hoặc hai người', tuong: 'Máy hoặc hai người', caro: 'Bàn 3 tới 15 ô', covay: 'Bàn 9, 13 và 19', sudo: 'Ba mức, có gợi ý', rubik: '7 loại khối' };
+U.gt = () => { const A = TRO.map(g => [g, g !== 'rubik' && dangDo(g, lay1(g))]), d = A.filter(x => x[1]).sort((a, b) => (van[b[0]].luc || 0) - (van[a[0]].luc || 0))[0];
   return (d ? `<section class="dam"><span class="dn">Ván đang dở</span><p><b>${ICH[d[0]][0]}</b><br>${moTa(d[0], van[d[0]])}</p>${nut('mo:' + d[0], 'Chơi tiếp', 'full')}</section>` : '') +
     `<div class="gt-ds">${A.map(([g, x]) => `<button data-go="${g}"><span class="gt-hinh" aria-hidden="true">${MAU[g]}</span><b>${ICH[g][0]}</b><span class="s">${x ? 'Đang chơi dở' : TA[g]}</span></button>`).join('')}</div><p class="hint">Ván dở và số ván thắng chỉ lưu trên thiết bị này. Chơi được cả khi không có mạng.</p>`; };
-TRO.forEach(g => U[g] = () => {
+CO.forEach(g => U[g] = () => {
   const v = S.st === 'van' && lay1(g); if (S.st === 'van' && !v) S.st = '';
   if (M.man !== g + S.st) { M.man = g + S.st; M.o = undefined; M.phong = null; M.tin = ''; M.kq = false; if (!S.st && M.tro !== g) { M.tab = 'choi'; M.quan = 0; } M.tro = g; }
   queueMicrotask(sau); let h;
