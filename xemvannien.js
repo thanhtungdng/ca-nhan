@@ -7,8 +7,8 @@ const vlBt = b => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 const leDong = d => { const L = leNgay(d).map(r => r[1]); if (nghiLe(d)) L.push('Nghỉ lễ'); return L.length ? `<p class="vl-ky">${L.join(' · ')}</p>` : ''; };
 Object.assign(S, { vlM: 'ngay', vlV: 'cuoi', vlH: 90, vlN: null, vlCT: false, vlDu: 8, vlG: -1, vlD: '', vlL: null });
 function vlNguoi() {   // mình, người quen có năm sinh, người đã xem ở Phân tích ngày sinh; trùng tên và ngày sinh thì lấy một
-  const L = [...(D.hs.sinh ? [{ id: 'toi', ten: D.hs.ten || 'Bạn', sinh: D.hs.sinh }] : []), ...nsQuen(), ...D.nsx.map(r => ({ id: r.id, ten: r.ten || dmy(r.sinh), sinh: r.sinh }))], co = new Set();
-  return L.filter(p => { const k = bo(p.ten).trim() + p.sinh; if (co.has(k)) return false; co.add(k); return true; }).map(p => { const y = toLunar(p.sinh).y; return { ...p, y, c: chiN(y) }; });
+  const L = [...(D.hs.sinh ? [{ id: 'toi', ten: D.hs.ten || 'Bạn', sinh: D.hs.sinh, gioi: D.hs.gioi, gio: D.hs.gio || '', noi: D.hs.noi || '' }] : []), ...nsQuen(), ...D.nsx.map(r => ({ id: r.id, ten: r.ten || dmy(r.sinh), sinh: r.sinh, gioi: r.gioi, gio: r.gio || '', noi: r.noi || '' }))], co = new Map();
+  return L.filter(p => { const k = bo(p.ten).trim() + p.sinh; const c = co.get(k); if (c) { ['gioi', 'gio', 'noi'].forEach(f => c[f] = c[f] || p[f]); return false; } co.set(k, p); return true; }).map(p => { const y = toLunar(p.sinh).y; return { ...p, y, c: chiN(y) }; });
 }
 const vlToi = () => vlNguoi().filter(p => p.id === 'toi').map(p => ({ ...p, ten: 'bạn' }));
 const vlChon = () => { const L = vlNguoi(), c = S.vlN || ['toi']; return L.filter(p => c.includes(p.id)).map(p => p.id === 'toi' ? { ...p, ten: 'bạn' } : p); };

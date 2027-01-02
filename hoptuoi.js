@@ -51,7 +51,7 @@ function htXong(chu, k, nam) {
 /* ---- Màn hình ---- */
 const HT_V = { cuoi: 'Vợ chồng', lam: 'Làm ăn', ban: 'Người thân, bạn' };
 Object.assign(S, { htM: 'hai', htV: 'cuoi', htA: null, htB: null, htC: null, htN: 0, htDu: 8 });
-const htGioi = id => id === 'toi' ? D.hs.gioi : (D.nsx.find(r => r.id === id) || {}).gioi;
+const htGioi = id => (vlNguoi().find(p => p.id === id) || {}).gioi;
 const htMan = (id, g = 'Nam') => { const p = vlNguoi().find(p => p.id === id); return p ? { id, y: p.y, g: htGioi(id) || g } : null; };
 const htGoi = o => { const p = vlNguoi().find(p => p.id === o.id); return p && p.y === o.y ? p.id === 'toi' ? 'Bạn' : p.ten : htTen(o.y); };
 function htDau() { if (!S.htA) S.htA = htMan('toi') || { id: '', y: 0, g: 'Nam' }; if (!S.htC) S.htC = htMan('toi') || { id: '', y: 0, g: 'Nam' }; if (!S.htB) { const g = S.htA.g === 'Nam' ? 'Nữ' : 'Nam'; S.htB = { id: '', y: 0, g }; } if (!S.htN) { const l = toLunar(T()); S.htN = l.m === 1 && l.d <= 3 ? l.y : l.y + 1; } }
