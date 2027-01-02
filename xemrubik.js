@@ -1,5 +1,5 @@
 /* Phần Rubik trong mục Giải trí. Nội dung ở bairubik.js, hình khối ở khoirubik.js, tìm lời giải ở luatrubik.js (3×3) và giairubik.js (2×2, tam giác, đề xáo).
-   Màn hình: S.ich = 'rubik', S.st là đường đi: '' chọn khối, 'k.<khối>' các bước, 'b.<khối>.<số>' một bước, 'ct' / 'ct.<bảng>' / 'c.<bảng>.<mã>' công thức, 'gi.<khối>' tô màu, 'giai.<khối>' lời giải, 'gio', 'hong', 'nhanh', 'hoi', 'kl'.
+   Màn hình: S.ich = 'rubik', S.st là đường đi: '' chọn khối, 'k.<khối>' các bước, 'b.<khối>.<số>' một bước, 'ct' / 'ct.<bảng>' / 'c.<bảng>.<mã>' công thức, 'gi.<khối>' tô màu, 'giai.<khối>' lời giải, 'choi.<khối>' chơi khối ảo (choirubik.js), 'gio', 'hong', 'nhanh', 'hoi', 'kl'.
    Chỗ đang học, màu đã tô, công thức đã thuộc, thời gian đã bấm chỉ lưu trên máy này (tk_co_rubik, tk_co_rubik_gio). Nút đi qua data-rb="lệnh:giá trị" */
 (() => {
 const KH = window.KHOI, L3 = window.LUATRB, GR = window.GIAIRB, B = window.BAIRB, { KHOIS, BANG } = B;
@@ -53,13 +53,13 @@ const y = (s, c = '') => `<p class="rb-y ${c}">${s}</p>`, ds = A => `<ul class="
 const tenBuoc = h => `${KHOIS[h.ma].ten}, bước ${h.n}`;
 function trangDau() {
   const h = docL().hoc; return (h && KHOIS[h.ma] && KHOIS[h.ma].b[h.n - 1] ? `<section class="dam"><span class="dn">Đang học dở</span><p><b>${tenBuoc(h)}</b><br>${KHOIS[h.ma].b[h.n - 1].t}</p>${nutR(`di:b.${h.ma}.${h.n}`, 'Học tiếp', 'full')}</section>` : '') +
-    `<h2>Bạn đang cầm khối nào?</h2><div class="gt-ds rb-ds7">${MA.map(m => `<button data-rb="di:k.${m}"><span class="gt-hinh rb-nen">${hinh(m, goc(m), KHOIS[m].xao)}</span><b>${KHOIS[m].ten}</b><span class="s">${[KHOIS[m].ten2, KHOIS[m].s].filter(Boolean).join(', ')}</span></button>`).join('')}</div>` +
+    `<div class="card">${hangR('di:choi.' + CH.gan().ma, 'Chơi trên máy', CH.gan().dang ? 'Đang chơi dở khối ' + KHOIS[CH.gan().ma].ten : 'Vuốt để xoay khối ảo, không cần khối thật. Có cả 7 loại')}</div><h2>Bạn đang cầm khối nào?</h2><div class="gt-ds rb-ds7">${MA.map(m => `<button data-rb="di:k.${m}"><span class="gt-hinh rb-nen">${hinh(m, goc(m), KHOIS[m].xao)}</span><b>${KHOIS[m].ten}</b><span class="s">${[KHOIS[m].ten2, KHOIS[m].s].filter(Boolean).join(', ')}</span></button>`).join('')}</div>` +
     `<h2>Tìm nhanh</h2><div class="card">${[['gi.333', 'Tìm lời giải', 'Tô màu khối thật, app chỉ từng nước. Có cho 3×3, 2×2, tam giác'], ['ct', 'Công thức', 'F2L, OLL, PLL, 2×2 nhanh, lỗi của 4×4 và 5×5'], ['gio', 'Bấm giờ', 'Đề xáo cho cả 7 khối, lưu thời gian'], ['hong', 'Khối hỏng', 'Làm đúng hết mà không ra, ba dấu hiệu'], ['nhanh', 'Xoay nhanh', 'Dùng ngón tay, lịch tập theo mức thời gian'], ['hoi', 'Hỏi đáp', B.HOI.reduce((a, x) => a + x[1].length, 0) + ' câu người mới hay hỏi'], ['kl', 'Kỷ lục thế giới', 'Tính tới ' + B.KYLUC.ngay]].map(([l, t, s]) => hangR('di:' + l, t, s)).join('')}</div><p class="hint">Chưa giải lần nào thì bắt đầu với 3×3. Các khối khác dùng lại phần lớn công thức của nó.</p>`;
 }
 function trangKhoi(ma) {
   const Q = KHOIS[ma], seg = `<div class="seg" role="group" aria-label="Phần">${[['buoc', 'Các bước'], ['kh', 'Ký hiệu']].map(([k, t]) => `<button data-rb="tab:${k}" class="${M.tab === k ? 'on' : ''}" aria-pressed="${M.tab === k}">${t}</button>`).join('')}</div>`, ten = `<h2 class="rb-h2">${Q.ten}</h2>`;
   if (M.tab === 'kh') { const A = Q.ky, k = M.kh && A.includes(M.kh.replace(/'$/, '')) || M.kh && A.includes(M.kh.replace(/2$/, '')) ? M.kh : A[0], ds = ma === 'tam' || ma === 'mega' ? ['', "'"] : ['', "'", '2']; nap(`k.${ma}.${k}`, ma, goc(ma), k); return ten + seg + y(Q.kyd) + `<div class="rb-kv">${khungChay()}</div><div class="card rb-kh">${A.map(m => `<div class="row"><span class="op"><span class="t">${m}</span><span class="s">${keNuoc(ma, m).replace(/, (thuận|quay|sang|ra).*/, '')}</span></span>${ds.map(d => `<button data-rb="kh:${m + d}" class="${k === m + d ? 'on' : ''}" aria-pressed="${k === m + d}" aria-label="${keNuoc(ma, m + d)}">${m + d}</button>`).join('')}</div>`).join('')}</div>`; }
-  return ten + seg + y(Q.cam + (ma === 'lang' ? '' : ' Ô xám là ô chưa cần để ý ở bước đó.')) + `<div class="card">${Q.b.map((x, i) => hangR(`di:b.${ma}.${i + 1}`, `${i + 1}. ${x.t}`, x.s, `<span class="rb-h">${hinh(ma, B.hinhDich(ma, x.d))}</span>`)).join('')}</div><div class="hai">${Q.giai ? nutR('di:gi.' + ma, 'Tìm lời giải') : ''}${nutR('bamgio:' + ma, 'Xáo và bấm giờ')}</div><p class="hint">Chưa quen chữ R, U, F thì xem Ký hiệu trước. ${ma === 'mega' ? 'Màu mỗi hãng mỗi khác, chỉ cần để ý mặt bắt đầu (ở đây là trắng) và mặt đối diện (ở đây là xám).' : ma === 'tam' ? 'Hình dùng bốn màu thông dụng: xanh lá, đỏ, xanh dương, vàng.' : ma === 'lang' ? 'Hình lấy loại có hai mặt lục giác. Khối của bạn có thể khác màu hoặc khác hướng cắt.' : 'Hình dùng bộ màu thông dụng: vàng đối trắng, xanh lá đối xanh dương, cam đối đỏ.'}</p>`;
+  return ten + seg + y(Q.cam + (ma === 'lang' ? '' : ' Ô xám là ô chưa cần để ý ở bước đó.')) + `<div class="card">${Q.b.map((x, i) => hangR(`di:b.${ma}.${i + 1}`, `${i + 1}. ${x.t}`, x.s, `<span class="rb-h">${hinh(ma, B.hinhDich(ma, x.d))}</span>`)).join('')}</div>${nutR('di:choi.' + ma, 'Chơi khối này trên máy', 'main full')}<div class="hai rb-hk">${Q.giai ? nutR('di:gi.' + ma, 'Tìm lời giải') : ''}${nutR('bamgio:' + ma, 'Xáo và bấm giờ')}</div><p class="hint">Chưa quen chữ R, U, F thì xem Ký hiệu trước. ${ma === 'mega' ? 'Màu mỗi hãng mỗi khác, chỉ cần để ý mặt bắt đầu (ở đây là trắng) và mặt đối diện (ở đây là xám).' : ma === 'tam' ? 'Hình dùng bốn màu thông dụng: xanh lá, đỏ, xanh dương, vàng.' : ma === 'lang' ? 'Hình lấy loại có hai mặt lục giác. Khối của bạn có thể khác màu hoặc khác hướng cắt.' : 'Hình dùng bộ màu thông dụng: vàng đối trắng, xanh lá đối xanh dương, cam đối đỏ.'}</p>`;
 }
 function trangBuoc(ma, n) {
   const Q = KHOIS[ma], x = Q.b[n - 1], A = x.c || [], c = A[M.th] || A[0]; let h = dauTrang(x.t, `${Q.ten}, bước ${n}/${Q.b.length}`, n > 1 && `b.${ma}.${n - 1}`, n < Q.b.length && `b.${ma}.${n + 1}`, 'di') + y(x.y);
@@ -128,15 +128,16 @@ const DOC = {
 /* ---------- Đường đi ---------- */
 function trang(st) {
   const [a, b, c] = st.split('.'); if (!a) return trangDau(); if (DOC[st]) return DOC[st](); if (a === 'gio') return trangGio(); if (a === 'k' && KHOIS[b]) return trangKhoi(b); if (a === 'b' && KHOIS[b] && KHOIS[b].b[c - 1]) return trangBuoc(b, +c);
-  if (a === 'ct') return b ? BANG[b] && trangBang(b) : trangCt(); if (a === 'c' && BANG[b] && tatCa(b).some(x => x[0] === c)) return trangMot(b, c); if (a === 'gi' && MAT[b]) return trangTo(b); if (a === 'giai' && MAT[b]) return trangGiai(b);
+  if (a === 'ct') return b ? BANG[b] && trangBang(b) : trangCt(); if (a === 'c' && BANG[b] && tatCa(b).some(x => x[0] === c)) return trangMot(b, c); if (a === 'choi' && KHOIS[b]) return CH.trang(b); if (a === 'gi' && MAT[b]) return trangTo(b); if (a === 'giai' && MAT[b]) return trangGiai(b);
 }
 window.RBLUI = st => { const [a, b] = st.split('.'); return a === 'b' ? 'k.' + b : a === 'c' ? 'ct.' + b : a === 'ct' && b ? 'ct' : a === 'giai' ? 'gi.' + b : ''; };
 U.rubik = () => {
-  if (M.man !== S.st) { dung(); P = null; M.th = 0; M.loi = null; M.xemx = 0; G.chay = 0; if (!S.st.startsWith('k.') || M.man && !/^[bk]\./.test(M.man)) M.tab = 'buoc'; if (!/^ct?\./.test(S.st)) M.loc = 0; M.man = S.st; }
+  if (!S.st.startsWith('choi.')) CH.roi(); if (M.man !== S.st) { dung(); P = null; M.th = 0; M.loi = null; M.xemx = 0; G.chay = 0; if (!S.st.startsWith('k.') || M.man && !/^[bk]\./.test(M.man)) M.tab = 'buoc'; if (!/^ct?\./.test(S.st)) M.loc = 0; M.man = S.st; }
   let h = trang(S.st); if (!h) { M.man = S.st = ''; h = trangDau(); } return `<div class="gt-m rb">${h}</div>`;
 };
 
 /* ---------- Lệnh của các nút ---------- */
+const CH = window.CHOIRB({ KHOIS, MA, mauCua, keNuoc, nutR, giay, nhanh, lai: () => ve(1, 1), sang: st => sang(st) });
 const lai = () => ve(1, 1), sang = st => { S.st = st; ve(0, 1); };
 const LENH = {
   di(a) { if (!a) return; const x = a.split('.'); if (x[0] === 'b') ghiL({ hoc: { ma: x[1], n: +x[2] } }); sang(a); if (x[0] === 'gi') setTimeout(() => GR.chuanBi(x[1]), 500); }, xonghoc(a) { ghiL({ hoc: null }); sang('k.' + a); }, khoi(a) { M.loi = null; LENH.di('gi.' + a); },
@@ -153,6 +154,7 @@ const LENH = {
     const d3 = ma === '333' && L3.doc(f); if (d3 && d3.loi) { loi(d3); return lai(); } if (ma === '333' ? f.join() === L3.XONG.join() : ma === '222' ? GR.xong2(f) : GR.xongT(f)) { M.loi = { chu: 'Khối này đã xong sẵn, không cần giải.' }; return lai(); }
     M.loi = null; M.tim = true; lai(); setTimeout(() => { let r = {}; try { r = ma === '333' ? { giai: L3.giai(f, 20, 900) } : GR[ma === '222' ? 'giai2' : 'giaiT'](f); } finally { M.tim = false; } const o = S.ich === 'rubik' && S.st === 'gi.' + ma; if (nhapCua(ma).join() !== f.join()) return o && lai(); if (r.loi) { loi(r); return o && lai(); } ghiL({ giai: { ...docL().giai, [ma]: { a: r.giai, i: 0, luc: Date.now() } } }); if (o) sang('giai.' + ma); }, 60);
   },
+  ...CH.lenh,
   bamgio(a) { ghiL({ gio: a }); G.xong = 0; sang('gio'); }, giokhoi(a) { ghiL({ gio: a }); G.xong = 0; M.xemx = 0; lai(); }, xaolai() { M.xemx = 0; xaoMoi(gioMa()); lai(); }, xemxao() { M.xemx = !M.xemx; dung(); P = null; lai(); }, bam() { if (!G.chay && Date.now() - G.chan > 500) chayGio(); },
   xoagio(a) { const cu = docG(), ma = gioMa(), g = { ...cu, [ma]: cu[ma].filter((_, i) => i !== +a) }; LS.set('co_rubik_gio', JSON.stringify(g)); lai(); bao('Đã xóa một lần bấm', () => { LS.set('co_rubik_gio', JSON.stringify(cu)); ve(1, 1); }); }
 };

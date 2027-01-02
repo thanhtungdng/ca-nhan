@@ -77,7 +77,15 @@ function tao(ma) {
     for (const { i, l } of ds) { const R = q && l === 0 ? nhanM(Rq, tt[i]) : tt[i]; let den = '', o = ''; for (const f of M[i].K) { const n = ap(R, f.n), c = ap(R, f.c); if (cham(cong(mat0, c, -1), n) <= 0) continue; den += D(f.P.map(p => ap(R, p))); if (f.mau) { const m = mau(f.o); o += `<path d="${D(f.nho.map(p => ap(R, cong(p, f.n, .004))))}" fill="${m}" stroke="${m}"/>`; } } if (den) h += `<path d="${den}" class="d"/>${o}`; }
     return `<svg viewBox="${khung}" class="${lop}" aria-hidden="true">${h}</svg>`;
   }
-  return NHO[ma] = { ma, N, M, O, truc, mat, nuoc, tach, nguoc, xong, quay, oDang, quayO, hoanVi, slot, ve, GOC, GOCS };
+  /* chiếu một điểm ra khung vẽ; tia từ mắt qua điểm (x, y) của khung vẽ chạm mảnh nào: { i, p: điểm chạm, n: hướng mặt } */
+  const khungN = nhin => { const a = nhin.a * Math.PI / 180, b = nhin.b * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [ca, 0, -sa, -sb * sa, cb, -sb * ca, cb * sa, sb, cb * ca]; };
+  const chieu = (v, nhin) => { const w = ap(khungN(nhin), v), s = TO * XA / (XA - w[2]); return [w[0] * s, (LECH[1] - w[1]) * s]; };
+  function tro(tt, nhin, [x, y]) {
+    const V = chuyen(khungN(nhin)), mat0 = ap(V, [0, LECH[1], XA]), d = ap(V, [x / TO, -y / TO, -XA]); let gan = null;
+    M.forEach((m, i) => { const r = chuyen(tt[i]), o = ap(r, mat0), e = ap(r, d); for (const f of m.K) { const k = cham(e, f.n); if (k > -SS) continue; const t = cham(cong(f.c, o, -1), f.n) / k; if (gan && t >= gan.t) continue; const p = cong(o, e, t); if (m.K.every(g => cham(cong(p, g.c, -1), g.n) < 1e-4)) gan = { t, i, p: ap(tt[i], p), n: ap(tt[i], f.n) }; } });
+    return gan;
+  }
+  return NHO[ma] = { ma, N, M, O, truc, mat, nuoc, tach, nguoc, xong, quay, oDang, quayO, hoanVi, slot, ve, chieu, tro, GOC, GOCS };
 }
-const X = { tao, cham, cong, ap, chuan, nhanS, tb, co, HANG, LP }; if (typeof module !== 'undefined') module.exports = X; else window.KHOI = X;
+const X = { tao, maQuay, cham, cong, ap, chuan, nhanS, tb, co, HANG, LP }; if (typeof module !== 'undefined') module.exports = X; else window.KHOI = X;
 })();
