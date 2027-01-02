@@ -1,8 +1,8 @@
 /* Màn hình Phong thủy: Bản mệnh, Nhà, Theo năm, Thước Lỗ Ban, La bàn. Phần tính ở phongthuy.js, chữ ở phongthuychu.js.
    D.nha (đồng bộ): { id, ten, kieu: dat | cc, do: độ hướng nhà, ud: '1' nếu hướng chỉ ước lượng, nam: năm vào ở hoặc sửa lớn, chu: { id, ten, y, g },
    p: [{ id, l: loại, c: khu 0..8, h: hướng quay hoặc -1, ai: người hoặc null }], kt: { mã: 'd' đạt | 'c' chưa }, ghichu }.
-   S.phM: ban | nha | nam | lo | kim. S.phC, S.phD: người đang xem và người so cùng. S.phN: nhà đang mở. S.phT: mục của nhà. S.phO: khu đang chọn. */
-Object.assign(S, { phM: 'ban', phC: null, phD: '', phDoi: false, phN: '', phT: 'tq', phO: -1, phY: 0, phTh: -1, phK: 'rong', phSo: '81', phDo: [], phTay: '', phG: 0 });
+   S.phM: ban | nha | nam | lo | kim. S.phC, S.phD: người đang xem và người so cùng, { id, ten, y, g, sinh?, gio? }. S.phN: nhà đang mở. S.phT: mục của nhà. S.phO: khu đang chọn. */
+Object.assign(S, { phM: 'ban', phC: null, phD: null, phN: '', phT: 'tq', phO: -1, phY: 0, phTh: -1, phK: 'rong', phSo: '81', phDo: [], phTay: '', phG: 0 });
 const PT_MUC = [['ban', 'Bản mệnh'], ['nha', 'Nhà'], ['nam', 'Năm'], ['lo', 'Lỗ Ban'], ['kim', 'La bàn']], PT_MAU = { 1: 'ok', 0: '', '-1': 'no' };
 const ptDau = d => PT_MAU[Math.sign(d)], ptSoDo = d => nf(mod(d, 360), 1) + '°', ptNamNay = () => ptLuc(T()).nam, ptVanNay = () => ptVan(ptNamNay());
 const ptVanNam = v => { const y = 1864 + (v - 1) * 20, t = y + Math.floor((ptNamNay() - y) / 180) * 180; return t + '–' + (t + 19); };
@@ -17,32 +17,65 @@ function ptTron(q, moc) {
   const g = d => (d - 90) * PI / 180, diem = (d, r) => (200 + r * Math.cos(g(d))).toFixed(1) + ' ' + (200 + r * Math.sin(g(d))).toFixed(1), quat = (a, e, r0, r1) => `M${diem(a, r0)}L${diem(a, r1)}A${r1} ${r1} 0 0 1 ${diem(e, r1)}L${diem(e, r0)}A${r0} ${r0} 0 0 0 ${diem(a, r0)}Z`, chu = (d, r, t, k = '', s = '') => { const [x, y] = diem(d, r).split(' '); return `<text x="${x}" y="${+y + 5}" class="${k}"${s}>${t}</text>`; };
   return `<svg class="kim pt-k" viewBox="0 0 400 400" role="img" aria-label="La bàn 24 sơn${q ? ' và tám hướng của cung ' + q[0] : ''}">${HUONG8.map((t, h) => { const u = q && ptDu(q, h), d = h * 45, [x, y] = diem(d, 108).split(' ').map(Number); return `<path d="${quat(d - 22.5, d + 22.5, 54, 152)}" fill="var(${u ? u[1] ? '--oks' : '--errs' : '--soft'})"/><text class="h" x="${x}" y="${y}">${t}</text>${u ? `<text x="${x}" y="${y + 17}" style="fill:var(${u[1] ? '--ok' : '--err'})">${u[0]}</text>` : ''}`; }).join('')}${PT_SON.map((t, s) => { const d = s * 15 - 15; return `<path d="${quat(d - 7.5, d + 7.5, 156, 196)}" fill="var(--card)"/>` + chu(d, 176, t, 'pt-s'); }).join('')}${moc === undefined ? '' : `<path class="pt-m" d="M${diem(moc, 196)}L${diem(moc, 56)}"/>`}${q ? `<text class="h" x="200" y="198" style="font-size:20px">${q[0]}</text><text x="200" y="218">${q[2]}</text>` : ''}</svg>`;
 }
-/* ---- Chọn người trong hộp thoại ---- */
-const ptNguoi = (k, o, nhan) => `<label for="${k}i">${nhan}</label><select id="${k}i" data-ptn="${k}"><option value="">Nhập năm sinh</option>${vlNguoi().map(p => `<option value="${p.id}"${o && p.id === o.id ? ' selected' : ''}>${p.id === 'toi' ? 'Bạn' : esc(p.ten)} (${htTen(p.y)})</option>`).join('')}</select><div class="hai"><div><label for="${k}y">Năm sinh âm lịch</label><input id="${k}y" type="number" inputmode="numeric" min="1901" max="2099" value="${o ? o.y : ''}"></div><div><label for="${k}g">Giới tính</label><select id="${k}g">${['Nam', 'Nữ'].map(g => `<option${o && o.g === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div></div>`;
-const ptDocNguoi = k => { const y = Math.round(+$(k + 'y').value), id = $(k + 'i').value, p = vlNguoi().find(p => p.id === id); return y >= 1901 && y <= 2099 ? { id: p && p.y === y ? id : '', ten: p && p.y === y && id !== 'toi' ? p.ten : '', y, g: $(k + 'g').value } : null; };
-const ptMinh = () => htMan('toi') || { id: '', y: 0, g: 'Nam' };
+/* ---- Chọn người: lấy trong danh sách (mình, Người quen, người đã xem ngày sinh), thiếu gì thì hỏi thêm, không có thì nhập mới ----
+   Người mới được thêm vào Người quen nếu để dấu tích. Thông tin bổ sung cũng ghi lại vào Người quen. */
+const ptTu = id => { const p = vlNguoi().find(p => p.id === id); return p ? { id, ten: id === 'toi' ? '' : p.ten, y: p.y, g: p.gioi || 'Nam' } : null; };
+const ptThieu = () => D.ng.filter(r => { const s = docSinh(r.sinh); return !s || !s.y; });
+function ptNguoi(k, o, nhan, trong = 'Chọn người') {
+  const L = vlNguoi(), X = ptThieu(), cu = o && o.y && !L.some(p => p.id === o.id), v = o && o.y ? cu ? 'cu' : o.id : L.length || X.length || trong !== 'Chọn người' ? '' : 'moi', op = (a, b) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`;
+  return `<label for="${k}i">${nhan}</label><select id="${k}i" data-ptn="${k}">${op('', trong)}${cu ? op('cu', esc(ptGoi(o)) + ', sinh ' + o.y + ', ' + o.g) : ''}${L.map(p => op(p.id, (p.id === 'toi' ? 'Bạn' : esc(p.ten)) + ' (' + htTen(p.y) + ')')).join('')}${X.map(r => op(r.id, esc(r.ten) + ' (thiếu năm sinh)')).join('')}${op('moi', '+ Nhập người mới')}</select>
+<div id="${k}M"${v === 'moi' ? '' : ' hidden'}><label for="${k}T">Tên</label><input id="${k}T" maxlength="100" autocomplete="off"></div><div id="${k}S"${v === 'moi' ? '' : ' hidden'}><div class="hai"><div><label for="${k}N">Ngày sinh</label><input id="${k}N" inputmode="text" maxlength="10" autocomplete="off" placeholder="15/8/1990"></div><div><label for="${k}L">Theo lịch</label><select id="${k}L"><option>Dương</option><option>Âm</option></select></div></div></div>
+<div id="${k}G"${v === 'moi' ? '' : ' hidden'}><div class="hai"><div><label for="${k}g">Giới tính</label><select id="${k}g"><option value="">Chọn</option><option>Nam</option><option>Nữ</option></select></div><div><label for="${k}O">Giờ sinh, nếu biết</label><input id="${k}O" type="time"></div></div><p class="hint" id="${k}H">${PT_GHI}</p></div><label class="nsc" id="${k}C"${v === 'moi' ? '' : ' hidden'}><input type="checkbox" id="${k}c" checked><span>Lưu vào Người quen</span></label>`;
+}
+const PT_GHI = 'Chỉ nhớ năm thì ghi 1990, tính là năm âm lịch. Khi đó app dùng ở đây, không lưu vào Người quen.';
+function ptHien(k) {
+  const v = $(k + 'i').value, moi = v === 'moi', r = D.ng.find(r => r.id === v), thieu = ptThieu().includes(r), p = vlNguoi().find(p => p.id === v), can = moi || thieu || !!p && !p.gioi, s = r && docSinh(r.sinh);
+  [['M', moi], ['S', moi || thieu], ['G', can], ['C', moi]].forEach(([x, b]) => $(k + x).hidden = !b);
+  $(k + 'N').value = thieu && s ? s.d + '/' + s.m + '/' : ''; $(k + 'L').value = r && r.lich === 'Âm' ? 'Âm' : 'Dương'; $(k + 'g').value = p && p.gioi || (r && /^N/.test(r.gioi) ? r.gioi : ''); $(k + 'O').value = r && r.gs || '';
+  $(k + 'H').textContent = moi ? PT_GHI : 'Thông tin thêm ở đây được ghi luôn vào Người quen.';
+}
+/* Đọc các ô: { o } là người, null nếu để trống; { loi, c } là lỗi và ô cần sửa. luu() ghi vào Người quen, chỉ gọi khi cả form đã đúng */
+function ptDocNguoi(k, cu) {
+  const v = $(k + 'i').value, khong = () => {}; if (!v) return { o: null, luu: khong }; if (v === 'cu') return { o: cu, luu: khong };
+  const moi = v === 'moi', r = D.ng.find(r => r.id === v), g = $(k + 'g').value, gs = $(k + 'O').value, loi = (loi, c) => ({ loi, c: k + c });
+  if (!moi && $(k + 'G').hidden) return { o: cu && cu.id === v ? ptMoi(cu) : ptTu(v), luu: khong };
+  let sinh = '', lich = 'Dương', y = 0; const ten = moi ? $(k + 'T').value.trim() : '';
+  if (moi && !ten) return loi('Hãy nhập tên.', 'T');
+  if (!$(k + 'S').hidden) {
+    sinh = $(k + 'N').value.trim(); lich = $(k + 'L').value; const s = docSinh(sinh), nay = toLunar(T()).y;
+    if (moi && /^\d{4}$/.test(sinh)) { y = +sinh; sinh = ''; if (y < 1901 || y > nay) return loi('Năm sinh từ 1901 tới ' + nay + '.', 'N'); }
+    else { if (!s || !s.y) return loi('Ngày sinh ghi dạng 15/8/1990.', 'N'); if (s.y < 1901 || s.d > (lich === 'Âm' ? 30 : last(s.y, s.m))) return loi('Ngày sinh chưa đúng.', 'N'); const d = lich === 'Âm' ? fromLunar(s.d, s.m, s.y) : iso(s.y, s.m, s.d); if (!d || d > T()) return loi('Ngày sinh chưa đúng.', 'N'); y = toLunar(d).y; }
+  }
+  if (!g) return loi('Hãy chọn giới tính.', 'g');
+  if (!moi) return { o: { id: v, ten: r.ten, y: y || ptTu(v).y, g }, luu() { Object.assign(r, { gioi: g }, gs ? { gs } : {}, sinh ? { sinh, lich } : {}); } };
+  const s = sinh && docSinh(sinh), ngay = s ? lich === 'Âm' ? fromLunar(s.d, s.m, s.y) : iso(s.y, s.m, s.d) : '', co = ngay && vlNguoi().find(p => nsGiong(p, { ten, sinh: ngay })), o = { id: co ? co.id : '', ten: co && co.id === 'toi' ? '' : ten, y, g, ...(ngay && !co ? { sinh: ngay, gio: gs } : {}) };
+  return { o, luu() { if (co || !sinh || !$(k + 'c').checked) return; const id = rid(); D.ng.push({ id, ten, nhom: '', sinh, lich, gioi: g, gs, noi: 'Chưa rõ', dt: '', nhac: '', qua: '', lienlac: 'Không nhắc', gap: '', ghichu: '' }); o.id = id; delete o.sinh; delete o.gio; } };
+}
+/* Người đã chọn mà sửa ở Người quen thì nhà và phòng dùng thông tin mới */
+function ptMoi(o) { const p = o && o.id && vlNguoi().find(p => p.id === o.id); return p ? { ...o, ten: p.id === 'toi' ? '' : p.ten, y: p.y, g: p.gioi || o.g } : o; }
+function ptFormNguoi(k) { const D1 = k === 'phD'; hop(D1 ? 'Người ở cùng' : 'Xem cho ai', `<form id="ptC" novalidate data-k="${k}">${ptNguoi('pc', S[k] || (D1 ? null : ptMinh()), 'Chọn người')}<p class="er" id="er" role="alert"></p><button class="btn main full">Xem</button>${D1 && S.phD ? '<button type="button" class="btn full" data-pt="boD">Bỏ chọn</button>' : ''}</form>`); }
+const ptMinh = () => ptTu('toi') || { id: '', y: 0, g: 'Nam' };
 
 /* ================= Bản mệnh ================= */
 const PT_NEN = [['Cửa nhà nhìn ra', ['Sinh khí', 'Diên niên', 'Thiên y']], ['Đầu giường quay về', ['Thiên y', 'Diên niên', 'Phục vị']], ['Ngồi làm việc nhìn về', ['Sinh khí', 'Phục vị', 'Diên niên']], ['Lưng người nấu quay về', ['Thiên y', 'Sinh khí', 'Diên niên']], ['Bàn thờ nhìn ra', ['Phục vị', 'Thiên y', 'Diên niên']]];
 const ptMauHanh = h => `<span class="gh">${MM[h].map(([n, x]) => `<span class="mau"><i style="background:${x}"></i>${n}</span>`).join('')}</span>`;
 function ptMau(o) {
-  const q = ptQ(o), p = vlNguoi().find(p => p.id === o.id && p.y === o.y), R = [['Theo năm sinh (nạp âm)', htHanh(o.y), htMenh(o.y) + '. Cách phổ biến nhất trên báo.'], ['Theo cung phi', q[2], 'Cung ' + q[0] + '. Cách của phái Bát trạch.']];
-  if (p) { const h = o.id === 'toi' ? D.hs : D.nsx.find(r => r.id === o.id) || { ten: p.ten, sinh: p.sinh }, t = tinhNs({ gio: '', noi: '', ten: '', ...h, gioi: o.g }).tru; R.push(['Theo tứ trụ', HANH[t.bu], `Hành nên thêm theo ngày${h.gio ? ' giờ' : ''} sinh.${h.gio ? '' : ' Chưa có giờ sinh nên kém chắc.'}`]); }
+  const q = ptQ(o), p = vlNguoi().find(p => p.id === o.id && p.y === o.y) || (o.sinh ? o : null), R = [['Theo năm sinh (nạp âm)', htHanh(o.y), htMenh(o.y) + '. Cách phổ biến nhất trên báo.'], ['Theo cung phi', q[2], 'Cung ' + q[0] + '. Cách của phái Bát trạch.']];
+  if (p) { const h = p, t = tinhNs({ ten: p.ten, sinh: p.sinh, gio: p.gio || '', noi: p.noi || '', gioi: o.g }).tru; R.push(['Theo tứ trụ', HANH[t.bu], `Hành nên thêm theo ngày${h.gio ? ' giờ' : ''} sinh.${h.gio ? '' : ' Chưa có giờ sinh nên kém chắc.'}`]); }
   const lech = new Set(R.map(x => x[1])).size > 1;
   return `<h2>Màu và chất liệu</h2><div class="card">${R.map(([t, h, l]) => `<div class="pt-mau"><p><b>${t}: ${h}</b><span class="s">${l}</span></p>${ptMauHanh(h)}<p class="s">Chất liệu: ${PT_VAT[h][0]}. ${PT_VAT[h][3]}. Số: ${PT_VAT[h][2]}.</p><p class="s">Hành sinh ra ${h} là ${ME[h]} (${MM[ME[h]].map(x => x[0].toLowerCase()).join(', ')}), cũng dùng được.</p></div>`).join('')}</div><p class="hint">${lech ? 'Các cách cho kết quả khác nhau vì mỗi phái dựa vào một dữ kiện. ' : 'Các cách đang cho cùng một hành. '}Có chuyên gia coi tứ trụ sát hơn vì xét cả ngày và giờ sinh. Chọn màu bạn thấy dễ chịu trong các màu này là đủ.</p>`;
 }
 function ptHaiNguoi(o) {
-  const L = vlNguoi().filter(p => p.id !== o.id); if (!L.length) return '';
-  const b = S.phD && htMan(S.phD), q = ptQ(o), r = b && ptQ(b), A = b && HUONG8.map((t, h) => [t, ptDu(q, h)[0], ptDu(r, h)[0]]).sort((x, y) => PT_DG[y[1]] + PT_DG[y[2]] - PT_DG[x[1]] - PT_DG[x[2]]), cung1 = b && ptDong(q) === ptDong(r);
-  return `<h2>Hướng cho hai người</h2><section class="card pad"><label for="phD" style="margin-top:0">Người ở cùng</label><select id="phD"><option value="">Chọn người</option>${L.map(p => `<option value="${p.id}"${p.id === S.phD ? ' selected' : ''}>${p.id === 'toi' ? 'Bạn' : esc(p.ten)} (${htTen(p.y)})</option>`).join('')}</select>${b ? `<p>${cung1 ? 'Hai người cùng nhóm, có chung bốn hướng tốt.' : 'Hai người khác nhóm nên không có hướng nào tốt cho cả hai. Cách hay dùng là cửa chính theo chủ nhà, còn giường và bàn làm việc theo từng người.'}</p><table><thead><tr><th>Hướng</th><th>${esc(ptGoi(o))}</th><th>${esc(ptGoi(b.id ? { ...b, ten: vlNguoi().find(p => p.id === b.id).ten } : b))}</th></tr></thead>${A.map(x => `<tr><td>${x[0]}</td>${[x[1], x[2]].map(s => `<td class="pt-${PT_DG[s] > 0 ? 'ok' : 'no'}">${s}</td>`).join('')}</tr>`).join('')}</table>${htGioi(S.phD) ? '' : '<p class="hint">Người này chưa ghi giới tính nên app tạm tính là nam. Thêm họ ở Phân tích ngày sinh để tính đúng.</p>'}` : ''}</section>`;
+  const b = S.phD, q = ptQ(o), r = b && ptQ(b), A = b && HUONG8.map((t, h) => [t, ptDu(q, h)[0], ptDu(r, h)[0]]).sort((x, y) => PT_DG[y[1]] + PT_DG[y[2]] - PT_DG[x[1]] - PT_DG[x[2]]), cung1 = b && ptDong(q) === ptDong(r);
+  return `<h2>Hướng cho hai người</h2><section class="card pad"><div class="pt-h"><div>${b ? `<span class="t">${esc(ptGoi(b))}</span><span class="s">${htTen(b.y)}, ${b.g}</span>` : '<span class="s">So tám hướng của hai người ở cùng nhà.</span>'}</div><button class="btn" data-pt="nguoi:phD">${b ? 'Đổi' : 'Chọn người'}</button></div>${b ? `<p>${cung1 ? 'Hai người cùng nhóm, có chung bốn hướng tốt.' : 'Hai người khác nhóm nên không có hướng nào tốt cho cả hai. Cách hay dùng là cửa chính theo chủ nhà, còn giường và bàn làm việc theo từng người.'}</p><table><thead><tr><th>Hướng</th><th>${esc(ptGoi(o))}</th><th>${esc(ptGoi(b))}</th></tr></thead>${A.map(x => `<tr><td>${x[0]}</td>${[x[1], x[2]].map(s => `<td class="pt-${PT_DG[s] > 0 ? 'ok' : 'no'}">${s}</td>`).join('')}</tr>`).join('')}</table>` : ''}</section>`;
 }
 const PTM = {
   ban() {
-    if (!S.phC) S.phC = ptMinh();
-    const o = S.phC; if (!o.y || S.phDoi) { const c = `<section class="card pad">${htChon('phC', 'Xem cho ai', true)}${o.y ? '<button class="btn main full" data-pt="xong">Xem</button>' : ''}</section>${htNamY()}`; return c; }
+    if (!S.phC || !S.phC.y) S.phC = ptMinh();
+    const o = S.phC; if (!o.y) return trong('Cần ngày sinh và giới tính để tính. Nhập thông tin của bạn một lần, hoặc chọn người khác.') + '<button class="btn main full" data-act="hs">Nhập thông tin của tôi</button><button class="btn full" data-pt="nguoi:phC">Chọn hoặc nhập người khác</button>';
     const q = ptQ(o), dong = ptDong(q), T4 = ptTot(q), X4 = ['Họa hại', 'Lục sát', 'Ngũ quỷ', 'Tuyệt mệnh'].map(s => [s, HUONG8.findIndex((_, h) => ptDu(q, h)[0] === s)]), huong = s => HUONG8[HUONG8.findIndex((_, h) => ptDu(q, h)[0] === s)];
     const hang = ([s, h]) => `<div class="row"><span class="op"><span class="t">${HUONG8[h]}: ${s}</span><span class="s">${ptHoa(PT_DU[s][0])}. Hợp: ${ptThuong(PT_DU[s][1])}.</span></span><span class="when">${ptSoDo(h * 45 - 22.5)}<br>tới ${ptSoDo(h * 45 + 22.5)}</span></div>`;
-    return `<div class="card"><div class="row"><span class="op"><span class="t">${esc(o.id === 'toi' ? D.hs.ten || 'Bạn' : (vlNguoi().find(p => p.id === o.id) || { ten: 'Năm sinh ' + o.y }).ten)}</span><span class="s">${htTen(o.y)}, ${o.g}</span></span><button class="btn" data-pt="doi">Đổi người</button></div></div>
+    return `<div class="card"><div class="row"><span class="op"><span class="t">${esc(o.id === 'toi' ? D.hs.ten || 'Bạn' : o.ten || 'Năm sinh ' + o.y)}</span><span class="s">${htTen(o.y)}, ${o.g}</span></span><button class="btn" data-pt="nguoi:phC">Đổi người</button></div></div>
 <div class="doi"><div>${kqTo('Cung phi', q[0], `${dong ? 'Đông' : 'Tây'} tứ mệnh, hành ${q[2]}`, [['Mệnh năm sinh', htHanh(o.y)], ['Hợp nhà thuộc', dong ? 'Đông tứ trạch' : 'Tây tứ trạch']])}
 <section class="card pad">${ptTron(q)}<p class="hint">Xanh là hướng tốt, đỏ là hướng nên tránh. Vành ngoài là 24 sơn, mỗi sơn 15 độ. Bắc ở phía trên.</p></section>
 <h2>Nên quay về đâu</h2><div class="card">${PT_NEN.map(([t, L]) => `<div class="row"><span class="op"><span class="t">${t}</span><span class="s">Tốt nhất: ${huong(L[0])}. Sau đó: ${huong(L[1])}, ${huong(L[2])}</span></span></div>`).join('')}</div><p class="hint">Với giường, sách ghi lệch nhau: nơi tính theo đầu giường, nơi tính theo phía chân. App dùng đầu giường.</p></div>
@@ -118,6 +151,7 @@ ${N.ud ? '<p class="hint">Hướng đang là ước lượng, nên kết quả t
     return `<p class="loi">${d + c ? `Đã xem ${d + c}/${A.length} điều, ${c ? c + ' điều chưa đạt.' : 'chưa có điều nào phải sửa.'}` : `${A.length} điều, đi một vòng quanh nhà và đánh dấu.`}</p><div class="bar"><i style="width:${100 * (d + c) / A.length}%"></i></div>${PT_KT.map(([t, L], g) => { const x = L.filter(q => N.kt[q[0]]).length, y = L.filter(q => N.kt[q[0]] === 'c').length, mo = S.phG === g; return `<section class="card pt-g"><button class="row nutd" data-pt="nhom:${g}" aria-expanded="${mo}"><span class="op"><span class="t">${t}</span><span class="s">Đã xem ${x}/${L.length}${y ? ', ' + y + ' chưa đạt' : ''}</span></span>${ic(mo ? 'x' : 'right')}</button>${mo ? `<div class="pt-kt">${L.map(([m, n, v, s, k]) => `<div class="pt-d"><p><b>${n}</b><span class="s">${v} ${k === 'q' ? '<i>Quan niệm, không có lý do thực tế rõ.</i>' : ''}</span></p>${N.kt[m] === 'c' ? `<p class="pt-sua">${s}</p>` : ''}<div class="pt-n"><button data-pt="kt:${m}:d" class="${N.kt[m] === 'd' ? 'ok' : ''}" aria-pressed="${N.kt[m] === 'd'}">Đạt</button><button data-pt="kt:${m}:c" class="${N.kt[m] === 'c' ? 'no' : ''}" aria-pressed="${N.kt[m] === 'c'}">Chưa</button></div></div>`).join('')}</div>` : ''}</section>`; }).join('')}`;
   }
 };
+const ptGon = o => o && { id: o.id, ten: o.ten || '', y: o.y, g: o.g };
 const ptSoN = N => ({ ...N, do: +N.do, nam: +N.nam || 0 });
 /* Việc nên làm trước: điều thực tế chưa đạt, chỗ kiêng của năm trùng phòng hay dùng, rồi phòng chưa hợp */
 function ptViec(N) {
@@ -154,20 +188,20 @@ const ptCach = k => { const C = {
   kim: 'Lấy trung bình các lần đo theo vòng tròn 360 độ. La bàn chỉ Bắc từ, bản đồ chỉ Bắc thật, hai số có thể chênh nhau một chút.' };
 return `<section class="card pad vl-ct pt-c"><details><summary>Cách tính và độ tin cậy</summary><p class="s">${C[k]}</p>${'ban nha nam'.includes(k) ? '<p class="s">Hai phái Bát trạch và phi tinh có lúc nói ngược nhau. App ghi riêng từng phái để bạn tự cân.</p>' : ''}<p class="s">Một bài tổng quan năm 2023 xem 36 nghiên cứu và chưa kết luận được phong thủy có tác động lên con người: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10558748/" target="_blank" rel="noopener">PMC10558748</a>. Những điều gắn nhãn Thực tế có lý do riêng về gió, ánh sáng, an toàn.</p></details></section>`; };
 
-U.ph = () => { if (ptKim.bat && S.phM !== 'kim') ptTat(); return `<div class="chips pt-m0" role="group" aria-label="Mục phong thủy">${PT_MUC.map(([k, t]) => `<button data-seg="phM:${k}" class="${S.phM === k ? 'on' : ''}" aria-pressed="${S.phM === k}">${t}</button>`).join('')}</div>` + PTM[S.phM]() + TK; };
+U.ph = () => { if (ptKim.bat && S.phM !== 'kim') ptTat(); S.phC = ptMoi(S.phC); S.phD = ptMoi(S.phD); D.nha.forEach(N => { N.chu = ptMoi(N.chu); N.p.forEach(r => r.ai = ptMoi(r.ai)); }); return `<div class="chips pt-m0" role="group" aria-label="Mục phong thủy">${PT_MUC.map(([k, t]) => `<button data-seg="phM:${k}" class="${S.phM === k ? 'on' : ''}" aria-pressed="${S.phM === k}">${t}</button>`).join('')}</div>` + PTM[S.phM]() + TK; };
 
 /* ---- Hộp thoại ---- */
 function ptFormNha(id, moi) {
   const N = D.nha.find(r => r.id === id) || { id: '', ten: D.nha.length ? '' : 'Nhà đang ở', kieu: 'dat', do: '', ud: '', nam: '', chu: S.phC && S.phC.y ? S.phC : ptMinh(), ghichu: '' }, d = moi ?? N.do;
   hop(id ? 'Sửa nhà' : 'Thêm nhà', `<form id="ptF" novalidate data-id="${id || ''}"><label for="pnT">Tên nhà *</label><input id="pnT" maxlength="60" autocomplete="off" value="${esc(N.ten)}"><label for="pnK">Loại nhà</label><select id="pnK"><option value="dat">Nhà đất</option><option value="cc"${N.kieu === 'cc' ? ' selected' : ''}>Chung cư</option></select>
 <label for="pnD">Hướng nhà, tính bằng độ (0 tới 360) *</label><input id="pnD" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="Ví dụ 178" value="${d === '' ? '' : nf(+d, 1)}"><input type="hidden" id="pnU" value="${moi === undefined ? N.ud || '' : ''}"><p class="hint">Đo theo hướng nhìn từ trong nhà ra. Chung cư thường lấy mặt ban công. Chưa có la bàn thì chọn hướng gần đúng:</p><div class="chips" id="pnH">${HUONG8.map((t, h) => `<button type="button" data-pt="gan:${h}">${t}</button>`).join('')}</div>
-<label for="pnN">Năm vào ở, hoặc năm sửa lớn gần nhất</label><input id="pnN" type="number" inputmode="numeric" min="1864" max="2099" placeholder="Để trống nếu chưa rõ" value="${N.nam}"><p class="hint">Vào ở từ tháng 1 tới trước Lập xuân (khoảng 4/2) thì ghi năm trước.</p>${ptNguoi('pn', N.chu.y ? N.chu : null, 'Chủ nhà')}
+<label for="pnN">Năm vào ở, hoặc năm sửa lớn gần nhất</label><input id="pnN" type="number" inputmode="numeric" min="1864" max="2099" placeholder="Để trống nếu chưa rõ" value="${N.nam}"><p class="hint">Vào ở từ tháng 1 tới trước Lập xuân (khoảng 4/2) thì ghi năm trước.</p>${ptNguoi('pu', N.chu.y ? N.chu : null, 'Chủ nhà')}
 <label for="pnC">Ghi chú</label><textarea id="pnC" maxlength="2000">${esc(N.ghichu || '')}</textarea><p class="er" id="er" role="alert"></p><button class="btn main full">Lưu</button>${id ? '<button type="button" class="btn del full" data-pt="xoaN">Xóa nhà này</button>' : ''}</form>`);
 }
 function ptFormPhong(id, c) {
   const N = ptNha(), r = N.p.find(x => x.id === id) || { l: ['cua', 'bep', 'ngu', 'lam', 'khach', 'tho', 'wc'].find(l => !N.p.some(x => x.l === l)) || 'ngu', c: c ?? '', h: -1, ai: null };
   hop(id ? 'Sửa phòng' : 'Thêm phòng hoặc món đồ', `<form id="ptP" novalidate data-id="${id || ''}"><label for="ppL">Phòng hoặc món đồ</label><select id="ppL">${Object.keys(PT_PHONG).map(l => `<option value="${l}"${l === r.l ? ' selected' : ''}>${ptNhaTen(l)}</option>`).join('')}</select><label for="ppC">Nằm ở khu nào của nhà *</label><select id="ppC"><option value="">Chọn khu</option>${[...HUONG8.keys(), 8].map(i => `<option value="${i}"${i === r.c ? ' selected' : ''}>${ptKhuTen(i)}</option>`).join('')}</select><p class="hint">Đứng giữa nhà, chỉ la bàn về phía phòng đó là ra khu.</p>
-<div id="ppHo"><label for="ppH" id="ppHn">Hướng</label><select id="ppH"><option value="-1">Chưa rõ</option>${HUONG8.map((t, i) => `<option value="${i}"${i === r.h ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div id="ppAo">${ptNguoi('pa', r.ai, 'Người dùng')}<p class="hint">Để trống năm sinh thì tính theo chủ nhà.</p></div><p class="er" id="er" role="alert"></p><button class="btn main full">Lưu</button>${id ? '<button type="button" class="btn del full" data-pt="xoaP">Xóa</button>' : ''}</form>`);
+<div id="ppHo"><label for="ppH" id="ppHn">Hướng</label><select id="ppH"><option value="-1">Chưa rõ</option>${HUONG8.map((t, i) => `<option value="${i}"${i === r.h ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div id="ppAo">${ptNguoi('pa', r.ai, 'Người dùng', 'Tính theo chủ nhà')}</div><p class="er" id="er" role="alert"></p><button class="btn main full">Lưu</button>${id ? '<button type="button" class="btn del full" data-pt="xoaP">Xóa</button>' : ''}</form>`);
   ptLoai();
 }
 function ptLoai() { const P = PT_PHONG[$('ppL').value], cua = $('ppL').value === 'cua'; $('ppHo').hidden = !P.h; $('ppHn').textContent = P.h || 'Hướng'; $('ppAo').hidden = !P.ai; if (cua && $('ppH').value === '-1') $('ppH').value = ptHuongDo(+ptNha().do); }
@@ -178,7 +212,7 @@ ${bt * fs < 0 ? `<p class="hint">Ở đây hai phái nói ngược nhau: Bát tr
 }
 const ptDoi = (f, c) => { const N = ptNha(), g = luiLai(); f(N); luu(); if ($('dlg').open) $('dlg').close(); ve(1); if (c) bao(c, g); };
 const PTA = {
-  o(c) { S.phO = S.phO === +c ? -1 : +c; ve(1); }, doi() { S.phDoi = true; ve(); }, xong() { S.phDoi = false; ve(); }, nam(y) { Object.assign(S, { phY: +y, phTh: -1, phO: -1 }); ve(1); },
+  o(c) { S.phO = S.phO === +c ? -1 : +c; ve(1); }, nguoi(k) { ptFormNguoi(k); }, boD() { S.phD = null; $('dlg').close(); ve(1); }, nam(y) { Object.assign(S, { phY: +y, phTh: -1, phO: -1 }); ve(1); },
   thuoc(k) { S.phK = k; ve(1); }, so(x) { S.phSo = x; ve(1); $('phLo').scrollIntoView({ block: 'nearest' }); },
   nha(id) { ptFormNha(id); }, phong(id) { ptFormPhong(id); }, khu(c) { const N = ptNha(), P = N.p.filter(r => r.c === +c); P.length === 1 ? ptXemPhong(P[0].id) : P.length ? hop(ptKhuTen(+c), the(P.map(r => `<button class="row nutd" data-pt="xemP:${r.id}"><span class="op"><span class="t">${ptNhaTen(r.l)}</span></span></button>`).join('')) + `<button class="btn full" data-pt="themO:${c}">Thêm vào khu này</button>`) : ptFormPhong('', +c); }, themO(c) { ptFormPhong('', +c); }, xemP(id) { ptXemPhong(id); },
   nhom(g) { S.phG = S.phG === +g ? -1 : +g; ve(1); },
@@ -204,16 +238,17 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pt]'
 document.addEventListener('input', e => { if (e.target.id === 'phSo') { S.phSo = e.target.value; $('phLo').innerHTML = ptLoKq(); } if (e.target.id === 'phTay') S.phTay = e.target.value; if (e.target.id === 'pnD') { $('pnU').value = ''; $('pnH').querySelectorAll('.on').forEach(b => b.classList.remove('on')); } });
 document.addEventListener('change', e => {
   const x = e.target;
-  if (x.dataset.ptn) { const o = x.value && htMan(x.value); if (o) { $(x.dataset.ptn + 'y').value = o.y; $(x.dataset.ptn + 'g').value = o.g; } else $(x.dataset.ptn + 'y').value = ''; return; }
-  if (x.id === 'ppL') return ptLoai(); if (x.id === 'phD') S.phD = x.value; else if (x.id === 'phN') { S.phN = x.value; S.phO = -1; } else if (x.id === 'phTh') S.phTh = +x.value; else return; ve(1);
+  if (x.dataset.ptn) return ptHien(x.dataset.ptn);
+  if (x.id === 'ppL') return ptLoai(); if (x.id === 'phN') { S.phN = x.value; S.phO = -1; } else if (x.id === 'phTh') S.phTh = +x.value; else return; ve(1);
 });
 document.addEventListener('submit', e => {
-  const i = e.target.id, loi = (c, o) => { $('er').textContent = c; $(o).focus(); }; if (i !== 'ptF' && i !== 'ptP') return; const id = e.target.dataset.id;
+  const i = e.target.id, loi = (c, o) => { $('er').textContent = c; $(o).focus(); }; if (!['ptF', 'ptP', 'ptC'].includes(i)) return; const id = e.target.dataset.id;
+  if (i === 'ptC') { const k = e.target.dataset.k, C = ptDocNguoi('pc', S[k]); if (C.loi) return loi(C.loi, C.c); if (!C.o) return loi('Hãy chọn một người.', 'pci'); const n = D.ng.length; C.luu(); luu(); S[k] = C.o; $('dlg').close(); ve(1); return D.ng.length > n ? bao('Đã thêm ' + C.o.ten + ' vào Người quen.') : undefined; }
   if (i === 'ptF') {
-    const ten = $('pnT').value.trim(), d = so($('pnD').value, 1), nam = $('pnN').value.trim(), chu = ptDocNguoi('pn'); if (!ten) return loi('Hãy đặt tên cho nhà.', 'pnT'); if (!$('pnD').value.trim() || !(d >= 0 && d <= 360)) return loi('Hướng nhà là số từ 0 tới 360.', 'pnD'); if (nam && !(+nam >= 1864 && +nam <= 2099)) return loi('Năm từ 1864 tới 2099.', 'pnN'); if (!chu) return loi('Cần năm sinh chủ nhà, từ 1901 tới 2099.', 'pny');
-    const cu = D.nha.find(r => r.id === id), o = { id: id || rid(), p: [], kt: {}, ...cu, ten, kieu: $('pnK').value, do: String(d % 360), ud: $('pnU').value, nam, chu, ghichu: $('pnC').value.trim() }; if (cu) D.nha = D.nha.map(r => r.id === id ? o : r); else D.nha.push(o);
+    const ten = $('pnT').value.trim(), d = so($('pnD').value, 1), nam = $('pnN').value.trim(), cu = D.nha.find(r => r.id === id), C = ptDocNguoi('pu', cu ? cu.chu : S.phC); if (!ten) return loi('Hãy đặt tên cho nhà.', 'pnT'); if (!$('pnD').value.trim() || !(d >= 0 && d <= 360)) return loi('Hướng nhà là số từ 0 tới 360.', 'pnD'); if (nam && !(+nam >= 1864 && +nam <= 2099)) return loi('Năm từ 1864 tới 2099.', 'pnN'); if (C.loi) return loi(C.loi, C.c); if (!C.o) return loi('Hãy chọn hoặc nhập chủ nhà.', 'pui');
+    C.luu(); const o = { id: id || rid(), p: [], kt: {}, ...cu, ten, kieu: $('pnK').value, do: String(d % 360), ud: $('pnU').value, nam, chu: ptGon(C.o), ghichu: $('pnC').value.trim() }; if (cu) D.nha = D.nha.map(r => r.id === id ? o : r); else D.nha.push(o);
     luu(); Object.assign(S, { phN: o.id, phM: 'nha', phO: -1 }); $('dlg').close(); ve(1); return bao(cu ? 'Đã lưu.' : 'Đã thêm nhà. Tiếp theo hãy thêm các phòng.');
   }
-  const c = $('ppC').value, l = $('ppL').value, P = PT_PHONG[l]; if (c === '') return loi('Hãy chọn khu.', 'ppC'); if (P.ai && $('pay').value && !ptDocNguoi('pa')) return loi('Năm sinh từ 1901 tới 2099.', 'pay');
-  const o = { id: id || rid(), l, c: +c, h: P.h ? +$('ppH').value : -1, ai: P.ai ? ptDocNguoi('pa') : null }; ptDoi(N => N.p = id ? N.p.map(r => r.id === id ? o : r) : [...N.p, o]); bao('Đã lưu.');
+  const c = $('ppC').value, l = $('ppL').value, P = PT_PHONG[l]; if (c === '') return loi('Hãy chọn khu.', 'ppC'); const cu = id && ptNha().p.find(r => r.id === id), A = P.ai ? ptDocNguoi('pa', cu && cu.ai) : { o: null, luu() {} }; if (A.loi) return loi(A.loi, A.c); A.luu();
+  const o = { id: id || rid(), l, c: +c, h: P.h ? +$('ppH').value : -1, ai: ptGon(A.o) }; ptDoi(N => N.p = id ? N.p.map(r => r.id === id ? o : r) : [...N.p, o]); bao('Đã lưu.');
 });
