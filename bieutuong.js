@@ -24,7 +24,7 @@ gui:['Lãi tiết kiệm','luc',hinh(net('M4 10v7c0 1.700 2.700 3 6 3s6-1.300 6-
 kep:['Lãi kép','tim',hinh(net('M4 20c7 0 11-3.500 13.500-13.500L20 9v11z',NEN),net('M3.500 20.500h17M4 17.500c6.500 0 10.500-3 13-12.500M14 7.500L17.200 4.500 20 8M8 20.500v-1M12 20.500v-3.500M16 20.500v-7')),'Lãi sinh lãi theo năm'],
 vn:['Lịch vạn niên','do',hinh('<rect class="n" x="3.500" y="5" width="17" height="15.500" rx="3.500"/>','<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/>'+net('M3.500 9.500h17M8 3v4M16 3v4M14.500 16.500a3 3 0 1 1-2.500-4.300 2.500 2.500 0 0 0 2.500 4.300z')),'Ngày tốt xấu'],
 ts:['Thần số học','tim',hinh(vong(12,12,8.5,NEN),vong(12,12,8.5)+vong(12,10,2.4)+net('M14.400 10c0 3-1 5-3 6.500')),'Con số chủ đạo'],
-ph:['Phong thủy','ngoc',hinh(net('M8.500 3.500h7l5 5v7l-5 5h-7l-5-5v-7z',NEN),net('M8.500 3.500h7l5 5v7l-5 5h-7l-5-5v-7zM12 7l2 5-2 5-2-5z')),'Hướng và mệnh'],
+ph:['Phong thủy','ngoc',hinh(net('M8.500 3.500h7l5 5v7l-5 5h-7l-5-5v-7z',NEN),net('M8.500 3.500h7l5 5v7l-5 5h-7l-5-5v-7zM12 7l2 5-2 5-2-5z')),'Hướng nhà, từng phòng'],
 ht:['Hợp tuổi','hong',hinh(vong(9,12,5.5,NEN),vong(9,12,5.5)+vong(15,12,5.5)),'Hai người, xông đất'],
 vk:['Văn khấn','do',hinh(net('M4.500 14h15l-1.500 5.500a1.500 1.500 0 0 1-1.500 1h-9a1.500 1.500 0 0 1-1.500-1z',NEN),net('M4.500 14h15l-1.500 5.500a1.500 1.500 0 0 1-1.500 1h-9a1.500 1.500 0 0 1-1.500-1zM12 14V7M8.500 14V9M15.500 14V9M12 4.500c-1-.7-1-1.300 0-2')),'Rằm, giỗ, Tết, lễ vật'],
 gq:['Gieo quẻ','vang',hinh('<rect class="n" x="4" y="3.500" width="16" height="17" rx="2"/>',net('M4.500 5h15M4.500 12h6M13.500 12h6M4.500 19h15M4.500 8.500h15M4.500 15.500h6M13.500 15.500h6')),'Kinh Dịch 64 quẻ'],
