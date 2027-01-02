@@ -11,6 +11,7 @@ vua:['Cờ vua','vang',hinh(net('M8 17c0-4 2-5.500 4-8-1 0-3 1.500-4.500 1.500S5
 tuong:['Cờ tướng','do',hinh(vong(12,12,9,NEN),vong(12,12,9)+net('M12 7.500v9M8.500 11h7v3.500h-7z'))],
 caro:['Cờ caro','lam',hinh('<rect class="n" x="3.500" y="3.500" width="17" height="17" rx="3"/>','<rect x="3.500" y="3.500" width="17" height="17" rx="3"/>'+net('M12 3.500v17M3.500 12h17M6 6l3.500 3.500M9.500 6L6 9.500')+vong(16.2,16.2,1.9))],
 covay:['Cờ vây','ngoc',hinh(vong(8.5,8.5,4,NEN),vong(8.5,8.5,4)+vong(15.5,15.5,4)+net('M12.500 8.500H21M8.500 12.500V21M15.500 3v8.500M3 15.500h8.500'))],
+rubik:['Rubik','cam',hinh(net('M12 3l8 4.500v9L12 21l-8-4.500v-9z',NEN),net('M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9M8 5.250l8 4.500v9M16 5.250l-8 4.500v9'))],
 sudo:['Sudoku','cham',hinh('<rect class="n" x="3.500" y="3.500" width="17" height="17" rx="3"/>','<rect x="3.500" y="3.500" width="17" height="17" rx="3"/>'+net('M12 3.500v17M3.500 12h17M7.500 6.500v2.700M15 14.700h2.500l-1.500 3.300'))],
 luong:['Lương, thuế','lam',hinh(net('M5 3.500h14v17l-2.300-1.500-2.300 1.500L12 19l-2.400 1.500L7.300 19 5 20.500z',NEN),net('M5 3.500h14v17l-2.300-1.500-2.300 1.500L12 19l-2.400 1.500L7.300 19 5 20.500zM9 14l6-6')+vong(9.3,8.5,.9)+vong(14.7,13.5,.9)),'Gộp ra thực nhận'],
 xang:['Giá xăng','cam',hinh('<rect class="n" x="4" y="3.500" width="10" height="17" rx="2"/>','<rect x="4" y="3.500" width="10" height="17" rx="2"/>'+net('M7 7h4v3.500H7zM2.500 20.500h13M14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.700 1.700 0 0 0 3.400 0V9L17 5.500')),'Petrolimex, tiền đi đường'],
@@ -35,7 +36,7 @@ mc:['Mẫu chép','cham',hinh('<rect class="n" x="8" y="8" width="12" height="13
 mu:['Mượn đồ','cam',hinh(net('M4 9l8-4 8 4v8l-8 4-8-4z',NEN),net('M4 8.500L12 4.500l8 4v8L12 20.500l-8-4zM4 8.500l8 4 8-4M12 12.500v8M8 6.500l8 4'))],
 nk:['Ngăn khóa','lam',hinh('<rect class="n" x="4.500" y="10.500" width="15" height="10" rx="3"/>','<rect x="4.500" y="10.500" width="15" height="10" rx="3"/>'+net('M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500'))]};
 /* Các trò trong mục Giải trí, theo thứ tự hiện ra */
-const TRO=['vua','tuong','caro','covay','sudo'];
+const TRO=['vua','tuong','caro','covay','sudo','rubik'];
 
 /* Chủ đề kế hoạch: tên, sắc, hình, từ gợi ý. Chưa chọn thì đoán theo tên kế hoạch, gõ có dấu hay không đều nhận */
 const CD={
